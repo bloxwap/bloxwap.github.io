@@ -19,8 +19,6 @@
 - [bloxwap/hyperliquid](https://github.com/bloxwap/hyperliquid) — Hyperliquid SDK, [docs](https://bloxwap.github.io/hyperliquid/)
 - [bloxwap/smart-rpc](https://github.com/bloxwap/smart-rpc) — unified multi-chain JSON-RPC router for Ethereum, HyperEVM, and Solana
 - [bloxwap/agent-cli](https://github.com/bloxwap/agent-cli) — Hyperliquid trading tools for agents, [docs](https://bloxwap.github.io/agent-cli/)
-- [bloxwap/smart-solana](https://github.com/bloxwap/smart-solana) — adaptive Solana JSON-RPC transport, [docs](https://bloxwap.github.io/smart-solana/)
-- [bloxwap/smart-hyperevm](https://github.com/bloxwap/smart-hyperevm) — latency-aware HyperEVM viem transport, [docs](https://bloxwap.github.io/smart-hyperevm/)
 - [bloxwap/hig](https://github.com/bloxwap/hig) — Bloxwap Human Interface Guidelines and design system, [docs](https://bloxwap.github.io/hig/)
 - [bloxwap/icons](https://github.com/bloxwap/icons) — curated UI icons and brand/token/exchange assets, [gallery and docs](https://bloxwap.github.io/icons/)
 - [bloxwap/sfx](https://github.com/bloxwap/sfx) — interface sound effects, [sound board and docs](https://bloxwap.github.io/sfx/)

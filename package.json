@@ -10,6 +10,7 @@
     "sync:hig": "node scripts/sync-hig.mjs",
     "check": "node scripts/check.mjs && node --test scripts/check.test.mjs && node scripts/sync-hig.mjs --check",
     "test:check": "node --test scripts/check.test.mjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 --test scripts/check.test.mjs",
     "drift": "node scripts/drift.mjs",
     "test:e2e": "playwright test",
     "og": "node scripts/og.mjs",

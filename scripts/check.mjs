@@ -10,7 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = process.env.CHECK_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(join(root, path), 'utf8');
 const errors = [];
 const error = message => errors.push(message);
@@ -74,9 +74,9 @@ for (const [, body] of css.matchAll(/\{([^{}]*)\}/g)) {
 // ---- pages --------------------------------------------------------------------------------------
 const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {cwd: root, encoding: 'utf8'}).split('\n').filter(Boolean);
 const pages = tracked.filter(path => path.endsWith('.html') && !path.startsWith('node_modules/') && !path.startsWith('scripts/') && !path.startsWith('tests/'));
-const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/smart-solana/', '/smart-hyperevm/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
+const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
 const PROJECT_SITES = [...SDK_SITES, '/screensaver/'];
-const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'smart-solana', 'smart-hyperevm', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
+const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
 const STYLESHEETS = ['/assets/font/bloxwap-font.css', '/assets/hig/tokens.css', '/styles.css'];
 const exists = path => { const target = join(root, path); return existsSync(target) && (statSync(target).isFile() || existsSync(join(target, 'index.html'))); };
 
