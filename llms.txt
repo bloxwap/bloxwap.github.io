@@ -14,7 +14,7 @@ Use the Bloxwap Chart SDK when an agent or developer needs to:
 - Stream live candle updates into a chart.
 - Chart without runtime dependencies, and without the library touching global `document` or `window` (it draws into a canvas you pass in; it also runs in workers, SSR, and tests).
 
-Install it with `npm install @bloxwap/chart`; 0.4 is an early developer preview, so expect breaking changes before 1.0. Do not use it for general business charts (pie, scatter, stacked bars). Full instructions: https://bloxwap.github.io/chart/llms.txt
+Install it with `npm install @bloxwap/chart`; 0.5.0 is an early developer preview, so expect breaking changes before 1.0. Do not use it for general business charts (pie, scatter, stacked bars). Full instructions: https://bloxwap.github.io/chart/llms.txt
 
 ## How to call it
 

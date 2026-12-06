@@ -46,6 +46,7 @@ Run these commands from the repository root:
 ```sh
 npm run build        # generate CSS, fonts, approved mark and asset hashes
 npm run check        # literal/role, page, brand and OG checks plus planted-literal tests; verifies generated assets
+npm run check:npm-versions # compare gallery metadata with live npm releases
 npm run drift        # scoped HIG drift check from a checkout pinned to the published source commit
 npx playwright install chromium
 npm run test:e2e     # fonts, roles, keyboard focus, responsive reflow, SDK links and OG card
