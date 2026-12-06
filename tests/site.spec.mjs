@@ -2,7 +2,8 @@
 import {expect, test} from '@playwright/test';
 
 const PAGES = [['/', 200], ['/developers/', 200], ['/privacy/', 200], ['/no-such-page/', 404]];
-const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/smart-solana/', '/smart-hyperevm/', '/hig/', '/sfx/', '/haptic/', '/font/'];
+const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/smart-solana/', '/smart-hyperevm/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/'];
+const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'smart-solana', 'smart-hyperevm', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
 
 /** Resolves a HIG role to the computed colour the browser paints. */
 const role = (page, name) => page.evaluate(name => {
@@ -107,14 +108,15 @@ for (const [path, status] of PAGES) {
   });
 }
 
-test('home links to every open-source project site', async ({page}) => {
+test('home links to every open-source project site and public repository', async ({page}) => {
   await page.goto('/');
   for (const site of [...SDK_SITES, '/screensaver/']) await expect(page.locator(`main a.card[href="${site}"]`)).toHaveCount(1);
+  for (const repo of PUBLIC_REPOS) await expect(page.locator(`main a[href="https://github.com/bloxwap/${repo}"]`)).toHaveCount(1);
 });
 
 test('developer portal covers every SDK', async ({page}) => {
   await page.goto('/developers/');
-  for (const name of ['Chart SDK', 'Hyperliquid SDK', 'Agent CLI', 'Smart Solana', 'Smart HyperEVM', 'HIG', 'SFX', 'Haptic', 'Font']) await expect(page.locator('main h2', {hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
+  for (const name of ['Chart SDK', 'Hyperliquid SDK', 'Smart RPC', 'Agent CLI', 'Smart Solana', 'Smart HyperEVM', 'HIG', 'Icons', 'SFX', 'Haptic', 'Font']) await expect(page.locator('main h2', {hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
   for (const site of SDK_SITES) expect(await page.locator(`main a[href^="${site}"]`).count()).toBeGreaterThanOrEqual(2);
 });
 

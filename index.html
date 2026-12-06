@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bloxwap on GitHub — open-source trading tools</title>
-  <meta name="description" content="Open-source tools from Bloxwap, Inc.: Chart, Hyperliquid, Agent CLI, Smart Solana, Smart HyperEVM, the Bloxwap HIG design system, SFX, Haptic, Font, and live Bitcoin, Solana, Ethereum, and Hyperliquid screensavers for Mac, Windows, and Linux." />
+  <title>Bloxwap on GitHub — open-source collection</title>
+  <meta name="description" content="An open-source collection from Bloxwap, Inc.: Chart, Hyperliquid, Smart RPC, Agent CLI, Smart Solana, Smart HyperEVM, HIG, Icons, Font, SFX, Haptic, and Screensaver." />
   <link rel="canonical" href="https://bloxwap.github.io/" />
   <!-- Documentation site: tells Is Agentic which check lens applies (https://is-agentic.com/docs). -->
   <meta name="is-agentic-site-type" content="content" />
@@ -12,17 +12,17 @@
   <link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css?v=0.1.2" />
   <link rel="stylesheet" href="/assets/hig/tokens.css?v=sha872906a9" />
-  <link rel="stylesheet" href="/styles.css?v=2026-10-15-1" />
+  <link rel="stylesheet" href="/styles.css?v=2026-12-03-1" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bloxwap on GitHub" />
-  <meta property="og:title" content="Bloxwap on GitHub — open-source trading tools" />
-  <meta property="og:description" content="Open-source SDKs, design tools, typefaces, and live market screensavers from Bloxwap, Inc., including Chart, Hyperliquid, Agent CLI, Smart Solana, Smart HyperEVM, HIG, SFX, Haptic, and Font." />
+  <meta property="og:title" content="Bloxwap on GitHub — open-source collection" />
+  <meta property="og:description" content="Twelve open-source repositories from Bloxwap, Inc.: Chart, Hyperliquid, Smart RPC, Agent CLI, Smart Solana, Smart HyperEVM, HIG, Icons, Font, SFX, Haptic, and Screensaver." />
   <meta property="og:url" content="https://bloxwap.github.io/" />
   <meta property="og:image" content="https://bloxwap.github.io/og/home.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Bloxwap on GitHub: open-source developer tools and typefaces from Bloxwap, Inc." />
+  <meta property="og:image:alt" content="Bloxwap on GitHub: open-source developer tools, design systems, and displays from Bloxwap, Inc." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@bloxwap" />
   <meta name="twitter:image" content="https://bloxwap.github.io/og/home.png" />
@@ -63,11 +63,11 @@
         "@id": "https://bloxwap.github.io/chart/#software",
         "name": "@bloxwap/chart",
         "alternateName": "Bloxwap Chart SDK",
-        "description": "A zero-dependency TypeScript library for interactive financial charts on HTML canvas, with WebAssembly-accelerated math, built-in indicators, and 89 drawing tools.",
+        "description": "A zero-dependency TypeScript library for interactive financial charts on HTML canvas, with WebAssembly and SIMD math, built-in indicators, and 89 drawing tools.",
         "url": "https://bloxwap.github.io/chart/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web browser, Node.js",
-        "softwareVersion": "0.4.0",
+        "softwareVersion": "0.5.0",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/chart",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/chart",
@@ -84,7 +84,7 @@
         "url": "https://bloxwap.github.io/hyperliquid/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Node.js, Bun, Web browser, React Native",
-        "softwareVersion": "0.7.0",
+        "softwareVersion": "0.9.0",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/hyperliquid",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/hyperliquid",
@@ -94,14 +94,31 @@
       },
       {
         "@type": "SoftwareApplication",
+        "@id": "https://github.com/bloxwap/smart-rpc#software",
+        "name": "@bloxwap/smart-rpc",
+        "alternateName": "Bloxwap Smart RPC",
+        "description": "Unified multi-chain JSON-RPC router for TypeScript with built-in latency-aware transports for Ethereum, HyperEVM, and Solana.",
+        "url": "https://github.com/bloxwap/smart-rpc",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Node.js, Bun, Web browser, Edge runtimes",
+        "softwareVersion": "0.5.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/bloxwap/smart-rpc",
+        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/smart-rpc",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
         "@id": "https://bloxwap.github.io/agent-cli/#software",
         "name": "@bloxwap/agent-cli",
         "alternateName": "Bloxwap Agent CLI",
-        "description": "Hyperliquid trading tools for agents, with JSON commands, Privy-managed signing, Relay funding, and a persistent signing runner.",
+        "description": "Hyperliquid trading CLI for agents, with JSON input and output, wallet signing, Relay funding, and paper trading on live market data.",
         "url": "https://bloxwap.github.io/agent-cli/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Node.js, Bun",
-        "softwareVersion": "0.3.0",
+        "softwareVersion": "0.5.0",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/agent-cli",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/agent-cli",
@@ -152,10 +169,44 @@
         "url": "https://bloxwap.github.io/hig/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web browser, iOS, Android",
-        "softwareVersion": "0.2.0",
+        "softwareVersion": "0.11.6",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/hig",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/hig",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://bloxwap.github.io/icons/#software",
+        "name": "@bloxwap/icons",
+        "alternateName": "Bloxwap Icons",
+        "description": "Curated UI icons for React, React Native, and SVG, plus Bloxwap brand, token, and exchange assets.",
+        "url": "https://bloxwap.github.io/icons/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser, iOS, Android",
+        "softwareVersion": "0.1.2",
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/bloxwap/icons",
+        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/icons",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://bloxwap.github.io/font/#software",
+        "name": "@bloxwap/font",
+        "alternateName": "Bloxwap Font",
+        "description": "Rounded, open-source Sans, Mono, and Pixel typefaces for interfaces, code, and screens, with variable weights and multilingual companions.",
+        "url": "https://bloxwap.github.io/font/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser",
+        "softwareVersion": "0.2.0",
+        "license": "https://openfontlicense.org/",
+        "codeRepository": "https://github.com/bloxwap/font",
+        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/font",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "publisher": { "@id": "https://bloxwap.github.io/#organization" }
@@ -169,7 +220,7 @@
         "url": "https://bloxwap.github.io/sfx/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.2.1",
+        "softwareVersion": "0.7.0",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/sfx",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/sfx",
@@ -186,7 +237,7 @@
         "url": "https://bloxwap.github.io/haptic/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web browser, iOS",
-        "softwareVersion": "0.3.0",
+        "softwareVersion": "0.5.0",
         "license": "https://opensource.org/licenses/MIT",
         "codeRepository": "https://github.com/bloxwap/haptic",
         "downloadUrl": "https://www.npmjs.com/package/@bloxwap/haptic",
@@ -196,26 +247,9 @@
       },
       {
         "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/font/#software",
-        "name": "@bloxwap/font",
-        "alternateName": "Bloxwap Font",
-        "description": "Rounded, open-source Sans, Mono, and Pixel typefaces for interfaces, code, and screens, with variable weights and multilingual companions.",
-        "url": "https://bloxwap.github.io/font/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser",
-        "softwareVersion": "0.1.4",
-        "license": "https://openfontlicense.org/",
-        "codeRepository": "https://github.com/bloxwap/font",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/font",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
         "@id": "https://bloxwap.github.io/screensaver/#software",
         "name": "Bloxwap Screensaver",
-        "description": "Live Bitcoin, Solana, Ethereum, and Hyperliquid screensavers for Mac, Windows, and Linux, with browser previews.",
+        "description": "Full-screen live price displays for Bitcoin, Solana, Ethereum, and Hyperliquid on macOS, Windows, Linux, and the web.",
         "url": "https://bloxwap.github.io/screensaver/",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS, Windows, Linux, Web browser",
@@ -226,35 +260,568 @@
   }
   </script>
 </head>
-<body>
+<body class="gallery">
   <header class="nav">
     <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" /></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/developers/">Developers</a>
+      <a href="https://github.com/bloxwap">GitHub ↗</a>
+    </nav>
   </header>
+
   <main>
-    <p class="eyebrow">Open source from Bloxwap, Inc.</p>
-    <h1>Bloxwap on GitHub</h1>
-    <p class="lede">Open-source SDKs, design tools, and typefaces from Bloxwap, Inc., with live market screensavers for your desktop.</p>
-    <h2>Trading SDKs</h2>
-    <div class="cards">
-      <a class="card" href="/chart/"><h3>Chart SDK</h3><p><code>@bloxwap/chart</code> — a zero-dependency TypeScript library for interactive financial charts.</p></a>
-      <a class="card" href="/hyperliquid/"><h3>Hyperliquid SDK</h3><p><code>@bloxwap/hyperliquid</code> — a fast, fully typed TypeScript client for the Hyperliquid exchange API.</p></a>
-      <a class="card" href="/agent-cli/"><h3>Agent CLI</h3><p><code>@bloxwap/agent-cli</code> — Hyperliquid trading tools for agents, with JSON commands, Privy-managed signing, and Relay funding.</p></a>
-      <a class="card" href="/smart-solana/"><h3>Smart Solana</h3><p><code>@bloxwap/smart-solana</code> — an adaptive, latency-aware Solana JSON-RPC transport for Solana Kit and web3.js, with retries, hedging, and failover across providers.</p></a>
-      <a class="card" href="/smart-hyperevm/"><h3>Smart HyperEVM</h3><p><code>@bloxwap/smart-hyperevm</code> — a latency-aware viem transport for HyperEVM that ranks endpoints from live calls and serves warm reads from cache.</p></a>
-    </div>
-    <h2>Design</h2>
-    <div class="cards">
-      <a class="card" href="/hig/"><h3>HIG</h3><p><code>@bloxwap/hig</code> — Bloxwap's Human Interface Guidelines: design tokens and React and React Native components for every Bloxwap surface.</p></a>
-      <a class="card" href="/font/"><h3>Font</h3><p><code>@bloxwap/font</code> — rounded Sans, Mono, and Pixel typefaces for interfaces, code, and screens, with variable weights and multilingual support.</p></a>
-      <a class="card" href="/sfx/"><h3>SFX</h3><p><code>@bloxwap/sfx</code> — interface sound effects for the web: 19 sounds synthesized with Web Audio, no audio files.</p></a>
-      <a class="card" href="/haptic/"><h3>Haptic</h3><p><code>@bloxwap/haptic</code> — haptic feedback for React: physical-tap ticks on iOS and vibration patterns on capable browsers, with the target's handlers, ref, and accessibility intact.</p></a>
-    </div>
-    <h2>Apps</h2>
-    <div class="cards">
-      <a class="card" href="/screensaver/"><h3>Screensaver</h3><p>Live Bitcoin, Solana, Ethereum, and Hyperliquid screensavers for Mac, Windows, and Linux. Download an edition or preview it in your browser.</p></a>
-    </div>
-    <p>Quickstart guides, API reference, and a sandbox live in the <a href="/developers/">developer portal</a>.</p>
+    <section class="gallery-hero" aria-labelledby="gallery-title">
+      <p class="eyebrow">Permanent Collection · 12 Public Works</p>
+      <h1 id="gallery-title">Open-source works</h1>
+      <p class="lede">Libraries, design systems, typefaces, and ambient displays built in the open at Bloxwap — each piece free to inspect, fork, and ship.</p>
+      <nav class="room-index" aria-label="Exhibition rooms">
+        <a class="room-pill" href="#markets"><span class="room-num">01</span> Markets &amp; Infrastructure</a>
+        <a class="room-pill" href="#craft"><span class="room-num">02</span> Craft &amp; Interfaces</a>
+        <a class="room-pill" href="#objects"><span class="room-num">03</span> Objects &amp; Displays</a>
+      </nav>
+    </section>
+
+    <section class="room" id="markets" aria-labelledby="room-markets">
+      <div class="room-head">
+        <div class="room-head-copy">
+          <span class="room-label">Room 01</span>
+          <h2 id="room-markets">Markets &amp; Infrastructure</h2>
+        </div>
+        <p class="room-note">Canvas rendering, exchange execution, autonomous CLIs, and latency-ranked RPC routers.</p>
+      </div>
+
+      <div class="exhibit-grid">
+        <!-- 01 Chart -->
+        <article class="exhibit span-7">
+          <a class="card exhibit-link" href="/chart/">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="24" y1="44" x2="536" y2="44" />
+                  <line x1="24" y1="92" x2="536" y2="92" />
+                  <line x1="24" y1="140" x2="536" y2="140" />
+                  <line x1="24" y1="184" x2="536" y2="184" />
+                  <line x1="136" y1="20" x2="136" y2="200" />
+                  <line x1="280" y1="20" x2="280" y2="200" />
+                  <line x1="424" y1="20" x2="424" y2="200" />
+                </g>
+                <path class="art-band-accent" d="M40 162 C110 156 150 132 212 128 C272 124 316 100 376 78 C432 58 470 64 520 40 L520 184 L40 184 Z" />
+                <path class="art-stroke-info" d="M40 162 C110 156 150 132 212 128 C272 124 316 100 376 78 C432 58 470 64 520 40" stroke-width="1.75" stroke-linecap="round" />
+                <!-- Candlesticks -->
+                <g class="art-buy">
+                  <line x1="56" y1="142" x2="56" y2="178" stroke-width="1.5" /><rect x="49" y="150" width="14" height="20" rx="2" />
+                  <line x1="92" y1="126" x2="92" y2="164" stroke-width="1.5" /><rect x="85" y="134" width="14" height="22" rx="2" />
+                  <line x1="164" y1="112" x2="164" y2="152" stroke-width="1.5" /><rect x="157" y="120" width="14" height="24" rx="2" />
+                  <line x1="200" y1="98" x2="200" y2="138" stroke-width="1.5" /><rect x="193" y="106" width="14" height="22" rx="2" />
+                  <line x1="272" y1="100" x2="272" y2="140" stroke-width="1.5" /><rect x="265" y="108" width="14" height="20" rx="2" />
+                  <line x1="308" y1="78" x2="308" y2="122" stroke-width="1.5" /><rect x="301" y="88" width="14" height="26" rx="2" />
+                  <line x1="344" y1="62" x2="344" y2="104" stroke-width="1.5" /><rect x="337" y="70" width="14" height="24" rx="2" />
+                  <line x1="416" y1="54" x2="416" y2="96" stroke-width="1.5" /><rect x="409" y="64" width="14" height="22" rx="2" />
+                  <line x1="452" y1="36" x2="452" y2="82" stroke-width="1.5" /><rect x="445" y="46" width="14" height="24" rx="2" />
+                  <line x1="488" y1="26" x2="488" y2="66" stroke-width="1.5" /><rect x="481" y="34" width="14" height="22" rx="2" />
+                </g>
+                <g class="art-sell">
+                  <line x1="128" y1="122" x2="128" y2="156" stroke-width="1.5" /><rect x="121" y="130" width="14" height="18" rx="2" />
+                  <line x1="236" y1="104" x2="236" y2="146" stroke-width="1.5" /><rect x="229" y="114" width="14" height="20" rx="2" />
+                  <line x1="380" y1="66" x2="380" y2="108" stroke-width="1.5" /><rect x="373" y="74" width="14" height="22" rx="2" />
+                </g>
+                <!-- Crosshair reticle -->
+                <g class="art-reticle">
+                  <line x1="452" y1="18" x2="452" y2="202" stroke-dasharray="4 4" />
+                  <line x1="24" y1="56" x2="536" y2="56" stroke-dasharray="4 4" />
+                </g>
+                <circle class="art-pulse-ring" cx="452" cy="56" r="10" stroke-width="1.5" />
+                <circle class="art-dot-accent" cx="452" cy="56" r="3.5" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 01</span>
+                <span class="exhibit-tag">Canvas · Wasm</span>
+              </div>
+              <h3>Chart</h3>
+              <p>Zero-dependency financial charts on HTML canvas with WebAssembly math, built-in indicators, and 89 drawing tools.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/chart</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/chart">bloxwap/chart ↗</a>
+          </div>
+        </article>
+
+        <!-- 02 Hyperliquid -->
+        <article class="exhibit span-5">
+          <a class="card exhibit-link" href="/hyperliquid/">
+            <div class="exhibit-stage stage-dual" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="24" y1="54" x2="336" y2="54" />
+                  <line x1="24" y1="110" x2="336" y2="110" />
+                  <line x1="24" y1="166" x2="336" y2="166" />
+                </g>
+                <!-- Bid depth ladder (left) -->
+                <path class="art-band-accent" d="M28 184 L28 62 L62 62 L62 84 L96 84 L96 106 L130 106 L130 132 L162 132 L162 184 Z" />
+                <path class="art-stroke-accent" d="M28 62 L62 62 L62 84 L96 84 L96 106 L130 106 L130 132 L162 132" stroke-width="2" />
+                <!-- Ask depth ladder (right) -->
+                <path class="art-band-sell" d="M198 184 L198 128 L230 128 L230 102 L264 102 L264 78 L298 78 L298 52 L332 52 L332 184 Z" />
+                <path class="art-stroke-sell" d="M198 128 L230 128 L230 102 L264 102 L264 78 L298 78 L298 52 L332 52" stroke-width="2" />
+                <!-- Mid spread beam -->
+                <line class="art-reticle" x1="180" y1="26" x2="180" y2="194" stroke-dasharray="3 4" />
+                <circle class="art-pulse-ring" cx="180" cy="130" r="14" stroke-width="1.25" />
+                <circle class="art-dot-ink" cx="180" cy="130" r="4" />
+                <text class="art-mono-muted" x="34" y="42" font-size="11">BID</text>
+                <text class="art-mono-muted" x="302" y="42" font-size="11">ASK</text>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 02</span>
+                <span class="exhibit-tag">Exchange SDK</span>
+              </div>
+              <h3>Hyperliquid</h3>
+              <p>Fast, fully typed TypeScript SDK for the Hyperliquid exchange API across Node, Bun, browsers, and React Native.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/hyperliquid</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/hyperliquid">bloxwap/hyperliquid ↗</a>
+          </div>
+        </article>
+
+        <!-- 03 Smart RPC -->
+        <article class="exhibit span-6">
+          <a class="card exhibit-link" href="https://github.com/bloxwap/smart-rpc">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <circle cx="204" cy="100" r="76" stroke-dasharray="3 5" />
+                  <circle cx="204" cy="100" r="44" />
+                </g>
+                <!-- Routes -->
+                <path class="art-stroke-muted" d="M74 100 L182 100" stroke-width="1.5" />
+                <path class="art-stroke-info" d="M226 100 C276 100 288 48 344 48" stroke-width="1.75" />
+                <path class="art-stroke-accent" d="M226 100 L344 100" stroke-width="2.5" />
+                <path class="art-stroke-muted" d="M226 100 C276 100 288 152 344 152" stroke-width="1.5" stroke-dasharray="4 4" />
+                <!-- Origin -->
+                <circle class="art-node-surface" cx="62" cy="100" r="14" stroke-width="1.5" />
+                <circle class="art-dot-ink" cx="62" cy="100" r="3.5" />
+                <!-- Router diamond -->
+                <rect class="art-node-accent" x="186" y="82" width="36" height="36" rx="8" transform="rotate(45 204 100)" stroke-width="1.75" />
+                <circle class="art-dot-accent" cx="204" cy="100" r="4.5" />
+                <!-- Chain endpoints -->
+                <g>
+                  <rect class="art-chip" x="344" y="34" width="66" height="28" rx="14" stroke-width="1.25" />
+                  <text class="art-mono-info" x="377" y="52" text-anchor="middle" font-size="11">ETH</text>
+                  <rect class="art-chip-accent" x="344" y="86" width="66" height="28" rx="14" stroke-width="1.5" />
+                  <text class="art-mono-accent" x="377" y="104" text-anchor="middle" font-size="11">HYPE</text>
+                  <rect class="art-chip" x="344" y="138" width="66" height="28" rx="14" stroke-width="1.25" />
+                  <text class="art-mono-muted" x="377" y="156" text-anchor="middle" font-size="11">SOL</text>
+                </g>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 03</span>
+                <span class="exhibit-tag">Multi-Chain RPC</span>
+              </div>
+              <h3>Smart RPC</h3>
+              <p>Unified TypeScript JSON-RPC router with subpath transports for Ethereum, HyperEVM, and Solana.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/smart-rpc</code>
+            <a class="exhibit-repo" href="https://www.npmjs.com/package/@bloxwap/smart-rpc">npm · v0.5.0 ↗</a>
+          </div>
+        </article>
+
+        <!-- 04 Agent CLI -->
+        <article class="exhibit span-6">
+          <a class="card exhibit-link" href="/agent-cli/">
+            <div class="exhibit-stage stage-neutral" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect class="art-frame" x="42" y="24" width="356" height="152" rx="12" stroke-width="1.25" />
+                <line class="art-grid" x1="42" y1="54" x2="398" y2="54" />
+                <circle class="art-dot-muted" cx="62" cy="39" r="3.5" />
+                <circle class="art-dot-muted" cx="76" cy="39" r="3.5" />
+                <circle class="art-dot-muted" cx="90" cy="39" r="3.5" />
+                <text class="art-mono-ink" x="64" y="84" font-size="13"><tspan class="art-mono-accent">$ </tspan>agent-cli order --json</text>
+                <rect class="art-dot-accent" x="262" y="73" width="7" height="13" rx="1" />
+                <text class="art-mono-muted" x="64" y="112" font-size="12">{ "market": <tspan class="art-mono-info">"BTC-PERP"</tspan>,</text>
+                <text class="art-mono-muted" x="78" y="134" font-size="12">"mode": <tspan class="art-mono-warn">"paper"</tspan>,</text>
+                <text class="art-mono-muted" x="78" y="156" font-size="12">"status": <tspan class="art-mono-accent">"filled"</tspan> }</text>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 04</span>
+                <span class="exhibit-tag">CLI · Autonomous</span>
+              </div>
+              <h3>Agent CLI</h3>
+              <p>Hyperliquid trading CLI for agents with JSON I/O, Privy signing, Relay funding, and live paper trading.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/agent-cli</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/agent-cli">bloxwap/agent-cli ↗</a>
+          </div>
+        </article>
+
+        <!-- 05 Smart Solana -->
+        <article class="exhibit span-6">
+          <a class="card exhibit-link" href="/smart-solana/">
+            <div class="exhibit-stage stage-info" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="40" y1="52" x2="400" y2="52" />
+                  <line x1="40" y1="86" x2="400" y2="86" />
+                  <line x1="40" y1="120" x2="400" y2="120" />
+                  <line x1="40" y1="154" x2="400" y2="154" />
+                  <line x1="348" y1="26" x2="348" y2="176" stroke-dasharray="3 4" />
+                </g>
+                <!-- Fast winning hedged lane -->
+                <rect class="art-bar-accent" x="48" y="45" width="296" height="14" rx="7" />
+                <circle class="art-pulse-ring" cx="348" cy="52" r="10" stroke-width="1.5" />
+                <circle class="art-dot-accent" cx="348" cy="52" r="4" />
+                <!-- Secondary lanes -->
+                <rect class="art-bar-info" x="48" y="79" width="218" height="14" rx="7" />
+                <rect class="art-bar-muted" x="48" y="113" width="152" height="14" rx="7" />
+                <rect class="art-bar-sell" x="48" y="147" width="92" height="14" rx="7" />
+                <text class="art-mono-accent" x="366" y="56" font-size="11">14ms</text>
+                <text class="art-mono-muted" x="278" y="90" font-size="11">42ms</text>
+                <text class="art-mono-muted" x="212" y="124" font-size="11">88ms</text>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 05</span>
+                <span class="exhibit-tag">Solana Transport</span>
+              </div>
+              <h3>Smart Solana</h3>
+              <p>Adaptive Solana JSON-RPC transport for Solana Kit and web3.js with hedging, caching, and automatic failover.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/smart-solana</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/smart-solana">bloxwap/smart-solana ↗</a>
+          </div>
+        </article>
+
+        <!-- 06 Smart HyperEVM -->
+        <article class="exhibit span-6">
+          <a class="card exhibit-link" href="/smart-hyperevm/">
+            <div class="exhibit-stage stage-info" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="36" y1="100" x2="404" y2="100" />
+                </g>
+                <!-- Block sequence -->
+                <rect class="art-block-muted" x="44" y="74" width="52" height="52" rx="10" stroke-width="1.25" />
+                <rect class="art-block-muted" x="120" y="74" width="52" height="52" rx="10" stroke-width="1.25" />
+                <rect class="art-block-info" x="196" y="74" width="52" height="52" rx="10" stroke-width="1.5" />
+                <!-- Active warm-cached head block -->
+                <circle class="art-ring-accent-soft" cx="328" cy="100" r="64" stroke-width="1.25" stroke-dasharray="4 5" />
+                <circle class="art-ring-info" cx="328" cy="100" r="46" stroke-width="1.25" />
+                <rect class="art-block-accent" x="300" y="72" width="56" height="56" rx="12" stroke-width="2" />
+                <text class="art-mono-accent" x="328" y="105" text-anchor="middle" font-size="14">999</text>
+                <!-- Connecting ticks -->
+                <line class="art-stroke-muted" x1="96" y1="100" x2="120" y2="100" stroke-width="1.5" />
+                <line class="art-stroke-info" x1="172" y1="100" x2="196" y2="100" stroke-width="1.5" />
+                <line class="art-stroke-accent" x1="248" y1="100" x2="300" y2="100" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 06</span>
+                <span class="exhibit-tag">Viem · Chain 999</span>
+              </div>
+              <h3>Smart HyperEVM</h3>
+              <p>Latency-aware viem transport for HyperEVM that ranks endpoints from live traffic and serves warm cached reads.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/smart-hyperevm</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/smart-hyperevm">bloxwap/smart-hyperevm ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="room" id="craft" aria-labelledby="room-craft">
+      <div class="room-head">
+        <div class="room-head-copy">
+          <span class="room-label">Room 02</span>
+          <h2 id="room-craft">Craft &amp; Interfaces</h2>
+        </div>
+        <p class="room-note">Design tokens, icons, variable typefaces, synthesized sound, and physical tactile feedback.</p>
+      </div>
+
+      <div class="exhibit-grid">
+        <!-- 07 HIG -->
+        <article class="exhibit span-7">
+          <a class="card exhibit-link" href="/hig/">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="28" y1="36" x2="532" y2="36" />
+                  <line x1="28" y1="184" x2="532" y2="184" />
+                  <line x1="208" y1="24" x2="208" y2="196" />
+                  <line x1="380" y1="24" x2="380" y2="196" />
+                </g>
+                <!-- Token swatches -->
+                <rect class="art-swatch-accent" x="44" y="54" width="32" height="52" rx="8" />
+                <rect class="art-swatch-sell" x="84" y="54" width="32" height="52" rx="8" />
+                <rect class="art-swatch-warn" x="124" y="54" width="32" height="52" rx="8" />
+                <rect class="art-swatch-info" x="164" y="54" width="32" height="52" rx="8" />
+                <text class="art-mono-muted" x="44" y="132" font-size="11">--hig-action</text>
+                <rect class="art-pill-action" x="44" y="144" width="112" height="28" rx="14" />
+                <text class="art-mono-onaction" x="100" y="162" text-anchor="middle" font-size="11">TRADE</text>
+                <!-- Concentric radii specimen -->
+                <rect class="art-frame" x="232" y="54" width="124" height="114" rx="22" stroke-width="1.25" />
+                <rect class="art-frame" x="248" y="70" width="92" height="82" rx="14" stroke-width="1.25" />
+                <rect class="art-block-accent" x="264" y="86" width="60" height="50" rx="8" stroke-width="1.5" />
+                <!-- Spacing ladder -->
+                <rect class="art-bar-muted" x="404" y="58" width="20" height="10" rx="5" />
+                <rect class="art-bar-muted" x="404" y="80" width="40" height="10" rx="5" />
+                <rect class="art-bar-info" x="404" y="102" width="68" height="10" rx="5" />
+                <rect class="art-bar-accent" x="404" y="124" width="96" height="10" rx="5" />
+                <rect class="art-bar-muted" x="404" y="146" width="116" height="10" rx="5" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 07</span>
+                <span class="exhibit-tag">Design System</span>
+              </div>
+              <h3>HIG</h3>
+              <p>Bloxwap's Human Interface Guidelines: tokens, platform-neutral contracts, and components for React and React Native.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/hig</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/hig">bloxwap/hig ↗</a>
+          </div>
+        </article>
+
+        <!-- 08 Icons -->
+        <article class="exhibit span-5">
+          <a class="card exhibit-link" href="/icons/">
+            <div class="exhibit-stage stage-neutral" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- 4x2 contact sheet -->
+                <g class="art-tile">
+                  <rect x="34" y="34" width="64" height="64" rx="12" />
+                  <rect x="110" y="34" width="64" height="64" rx="12" />
+                  <rect x="186" y="34" width="64" height="64" rx="12" />
+                  <rect x="262" y="34" width="64" height="64" rx="12" />
+                  <rect x="34" y="114" width="64" height="64" rx="12" />
+                  <rect x="110" y="114" width="64" height="64" rx="12" />
+                  <rect x="186" y="114" width="64" height="64" rx="12" />
+                  <rect x="262" y="114" width="64" height="64" rx="12" />
+                </g>
+                <!-- Highlighted tile with keylines -->
+                <rect class="art-block-accent" x="110" y="34" width="64" height="64" rx="12" stroke-width="1.5" />
+                <circle class="art-grid" cx="142" cy="66" r="18" stroke-dasharray="2 3" />
+                <!-- Minimalist geometric icons -->
+                <path class="art-stroke-ink" d="M56 76 L66 56 L76 76 M60 70 L72 70" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="art-stroke-accent" d="M144 50 L132 68 H142 L140 82 L152 64 H142 Z" stroke-width="1.75" stroke-linejoin="round" />
+                <path class="art-stroke-ink" d="M206 62 H230 M224 56 L230 62 L224 68 M230 72 H206 M212 66 L206 72 L212 78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="art-stroke-info" d="M294 52 L308 58 V69 C308 76 302 81 294 84 C286 81 280 76 280 69 V58 Z" stroke-width="1.75" stroke-linejoin="round" />
+                <path class="art-stroke-muted" d="M54 146 H78 M54 138 H70 M54 154 H64" stroke-width="1.75" stroke-linecap="round" />
+                <circle class="art-stroke-ink" cx="142" cy="146" r="11" stroke-width="1.75" />
+                <path class="art-stroke-ink" d="M142 135 V146 L149 150" stroke-width="1.75" stroke-linecap="round" />
+                <path class="art-stroke-sell" d="M206 154 L214 140 L220 148 L228 134" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="art-stroke-warn" d="M294 134 V158 M282 146 H306" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 08</span>
+                <span class="exhibit-tag">SVG · React · Native</span>
+              </div>
+              <h3>Icons</h3>
+              <p>Curated UI icons for React, React Native, and SVG, plus Bloxwap brand, token, and exchange assets.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/icons</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/icons">bloxwap/icons ↗</a>
+          </div>
+        </article>
+
+        <!-- 09 Font -->
+        <article class="exhibit span-4">
+          <a class="card exhibit-link" href="/font/">
+            <div class="exhibit-stage stage-neutral" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="art-grid">
+                  <line x1="24" y1="46" x2="296" y2="46" />
+                  <line x1="24" y1="86" x2="296" y2="86" stroke-dasharray="3 4" />
+                  <line x1="24" y1="138" x2="296" y2="138" />
+                </g>
+                <text class="art-specimen" x="160" y="136" text-anchor="middle" font-size="118">Aa</text>
+                <circle class="art-dot-accent" cx="226" cy="46" r="4" />
+                <text class="art-mono-muted" x="28" y="38" font-size="10">CAP</text>
+                <text class="art-mono-muted" x="28" y="172" font-size="10">0123456789 · SANS / MONO / PIXEL</text>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 09</span>
+                <span class="exhibit-tag">Typeface · OFL</span>
+              </div>
+              <h3>Font</h3>
+              <p>Rounded Sans, Mono, and Pixel variable typefaces for interfaces, code, and screens.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/font</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/font">bloxwap/font ↗</a>
+          </div>
+        </article>
+
+        <!-- 10 SFX -->
+        <article class="exhibit span-4">
+          <a class="card exhibit-link" href="/sfx/">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line class="art-grid" x1="24" y1="100" x2="296" y2="100" />
+                <!-- Acoustic frequency spectrum -->
+                <g class="art-bar-muted">
+                  <rect x="38" y="88" width="6" height="24" rx="3" />
+                  <rect x="56" y="76" width="6" height="48" rx="3" />
+                  <rect x="74" y="64" width="6" height="72" rx="3" />
+                  <rect x="240" y="68" width="6" height="64" rx="3" />
+                  <rect x="258" y="80" width="6" height="40" rx="3" />
+                  <rect x="276" y="90" width="6" height="20" rx="3" />
+                </g>
+                <g class="art-bar-info">
+                  <rect x="92" y="54" width="6" height="92" rx="3" />
+                  <rect x="110" y="42" width="6" height="116" rx="3" />
+                  <rect x="204" y="46" width="6" height="108" rx="3" />
+                  <rect x="222" y="58" width="6" height="84" rx="3" />
+                </g>
+                <g class="art-bar-accent">
+                  <rect x="128" y="34" width="6" height="132" rx="3" />
+                  <rect x="146" y="24" width="6" height="152" rx="3" />
+                  <rect x="164" y="30" width="6" height="140" rx="3" />
+                  <rect x="182" y="40" width="6" height="120" rx="3" />
+                </g>
+                <path class="art-stroke-ink" d="M28 100 C64 100 84 44 124 100 C160 152 192 48 232 100 C256 130 274 100 292 100" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 10</span>
+                <span class="exhibit-tag">Web Audio</span>
+              </div>
+              <h3>SFX</h3>
+              <p>19 interface sound effects synthesized live with Web Audio — no audio files, zero dependencies.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/sfx</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/sfx">bloxwap/sfx ↗</a>
+          </div>
+        </article>
+
+        <!-- 11 Haptic -->
+        <article class="exhibit span-4">
+          <a class="card exhibit-link" href="/haptic/">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle class="art-grid" cx="160" cy="100" r="78" stroke-dasharray="3 5" />
+                <circle class="art-ring-info" cx="160" cy="100" r="58" stroke-width="1.25" />
+                <circle class="art-ring-accent-soft" cx="160" cy="100" r="38" stroke-width="1.75" />
+                <circle class="art-pulse-ring" cx="160" cy="100" r="20" stroke-width="2" />
+                <circle class="art-dot-accent" cx="160" cy="100" r="6" />
+                <!-- Impulse ticks -->
+                <line class="art-stroke-muted" x1="160" y1="14" x2="160" y2="26" stroke-width="1.5" stroke-linecap="round" />
+                <line class="art-stroke-muted" x1="160" y1="174" x2="160" y2="186" stroke-width="1.5" stroke-linecap="round" />
+                <line class="art-stroke-muted" x1="74" y1="100" x2="86" y2="100" stroke-width="1.5" stroke-linecap="round" />
+                <line class="art-stroke-muted" x1="234" y1="100" x2="246" y2="100" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 11</span>
+                <span class="exhibit-tag">React · iOS</span>
+              </div>
+              <h3>Haptic</h3>
+              <p>Physical-tap ticks on iOS and custom browser vibration patterns, preserving native element semantics.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>@bloxwap/haptic</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/haptic">bloxwap/haptic ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="room" id="objects" aria-labelledby="room-objects">
+      <div class="room-head">
+        <div class="room-head-copy">
+          <span class="room-label">Room 03</span>
+          <h2 id="room-objects">Objects &amp; Displays</h2>
+        </div>
+        <p class="room-note">Ambient market instruments built for idle screens across macOS, Windows, Linux, and the web.</p>
+      </div>
+
+      <div class="exhibit-grid">
+        <!-- 12 Screensaver (panoramic showcase) -->
+        <article class="exhibit exhibit-panoramic span-12">
+          <a class="card exhibit-link" href="/screensaver/">
+            <div class="exhibit-stage stage-accent" aria-hidden="true">
+              <svg class="exhibit-art" viewBox="0 0 620 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ambient monitor frame -->
+                <rect class="art-frame" x="28" y="20" width="564" height="220" rx="16" stroke-width="1.25" />
+                <!-- Corner registration marks -->
+                <path class="art-stroke-muted" d="M46 48 V38 H56 M574 48 V38 H564 M46 212 V222 H56 M574 212 V222 H564" stroke-width="1.25" stroke-linecap="round" />
+                <!-- Background horizon curve -->
+                <path class="art-band-accent" d="M46 184 C118 176 168 158 228 164 C290 170 334 128 402 122 C464 116 516 94 574 78 L574 210 L46 210 Z" />
+                <path class="art-stroke-accent" d="M46 184 C118 176 168 158 228 164 C290 170 334 128 402 122 C464 116 516 94 574 78" stroke-width="2" stroke-linecap="round" />
+                <circle class="art-pulse-ring" cx="574" cy="78" r="8" stroke-width="1.5" />
+                <circle class="art-dot-accent" cx="574" cy="78" r="3" />
+                <!-- Monumental price sculpture -->
+                <text class="art-mono-warn" x="64" y="64" font-size="12">BTC / USD</text>
+                <rect class="art-chip-accent" x="146" y="46" width="74" height="24" rx="12" stroke-width="1.25" />
+                <text class="art-mono-accent" x="183" y="62" text-anchor="middle" font-size="11">+4.18%</text>
+                <text class="art-display-price" x="64" y="142" font-size="76">98,420</text>
+                <!-- Live ticker rail -->
+                <text class="art-mono-muted" x="64" y="204" font-size="11">SOL · ETH · HYPE · LIVE STREAM</text>
+                <text class="art-mono-muted" x="556" y="204" text-anchor="end" font-size="11">60 FPS</text>
+              </svg>
+            </div>
+            <div class="exhibit-placard">
+              <div class="exhibit-meta">
+                <span class="exhibit-num">NO. 12</span>
+                <span class="exhibit-tag">macOS · Windows · Linux · Web</span>
+              </div>
+              <h3>Screensaver</h3>
+              <p>Live Bitcoin, Solana, Ethereum, and Hyperliquid full-screen price displays for your desktop, with instant browser previews.</p>
+            </div>
+          </a>
+          <div class="exhibit-foot">
+            <code>Native .saver · Electron · PWA</code>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/screensaver">bloxwap/screensaver ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery-colophon" aria-labelledby="colophon-title">
+      <div class="colophon-copy">
+        <span class="room-label">Documentation &amp; Reference</span>
+        <h2 id="colophon-title">Looking for guides, API specs, or sandboxes?</h2>
+        <p>Every SDK's quickstart, API reference, and interactive playground lives in the developer portal, with machine-readable summaries in <code>/llms.txt</code>.</p>
+      </div>
+      <div class="colophon-actions">
+        <a class="cta" href="/developers/">Open developer portal →</a>
+        <a class="colophon-secondary" href="/llms.txt">Read /llms.txt</a>
+      </div>
+    </section>
   </main>
+
   <footer>
     <div class="footer-grid">
       <div class="footer-brand">

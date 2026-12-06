@@ -74,8 +74,9 @@ for (const [, body] of css.matchAll(/\{([^{}]*)\}/g)) {
 // ---- pages --------------------------------------------------------------------------------------
 const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {cwd: root, encoding: 'utf8'}).split('\n').filter(Boolean);
 const pages = tracked.filter(path => path.endsWith('.html') && !path.startsWith('node_modules/') && !path.startsWith('scripts/') && !path.startsWith('tests/'));
-const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/smart-solana/', '/smart-hyperevm/', '/hig/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
+const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/smart-solana/', '/smart-hyperevm/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
 const PROJECT_SITES = [...SDK_SITES, '/screensaver/'];
+const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'smart-solana', 'smart-hyperevm', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
 const STYLESHEETS = ['/assets/font/bloxwap-font.css', '/assets/hig/tokens.css', '/styles.css'];
 const exists = path => { const target = join(root, path); return existsSync(target) && (statSync(target).isFile() || existsSync(join(target, 'index.html'))); };
 
@@ -100,6 +101,10 @@ for (const page of pages) {
 for (const [page, required] of [['index.html', PROJECT_SITES], ['developers/index.html', SDK_SITES]]) {
   const html = read(page);
   for (const site of required) if (!html.includes(`href="${site}`)) error(`${page}: no link to the ${site} project site`);
+}
+{
+  const home = read('index.html');
+  for (const repo of PUBLIC_REPOS) if (!home.includes(`href="https://github.com/bloxwap/${repo}"`)) error(`index.html: no GitHub link to bloxwap/${repo}`);
 }
 
 // ---- brand and OG assets --------------------------------------------------------------------

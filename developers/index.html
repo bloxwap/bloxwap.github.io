@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Developers — Bloxwap on GitHub</title>
-  <meta name="description" content="The Bloxwap developer portal: quickstart guides, documentation, API reference, and an interactive sandbox for the Bloxwap Chart SDK, Hyperliquid SDK, Agent CLI, Smart Solana, Smart HyperEVM, Bloxwap HIG, SFX, Haptic, and Bloxwap Font." />
+  <meta name="description" content="The Bloxwap developer portal: quickstart guides, documentation, API reference, and an interactive sandbox for the Bloxwap Chart SDK, Hyperliquid SDK, Smart RPC, Agent CLI, Smart Solana, Smart HyperEVM, Bloxwap HIG, Icons, SFX, Haptic, and Bloxwap Font." />
   <link rel="canonical" href="https://bloxwap.github.io/developers/" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css?v=0.1.2" />
   <link rel="stylesheet" href="/assets/hig/tokens.css?v=sha872906a9" />
-  <link rel="stylesheet" href="/styles.css?v=2026-10-15-1" />
+  <link rel="stylesheet" href="/styles.css?v=2026-12-03-1" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bloxwap on GitHub" />
   <meta property="og:title" content="Developers — Bloxwap on GitHub" />
-  <meta property="og:description" content="Quickstart guides, documentation, and API reference for the Bloxwap Chart SDK, Hyperliquid SDK, Agent CLI, Smart Solana, Smart HyperEVM, HIG, SFX, Haptic, and Bloxwap Font." />
+  <meta property="og:description" content="Quickstart guides, documentation, and API reference for the Bloxwap Chart SDK, Hyperliquid SDK, Smart RPC, Agent CLI, Smart Solana, Smart HyperEVM, HIG, Icons, SFX, Haptic, and Bloxwap Font." />
   <meta property="og:url" content="https://bloxwap.github.io/developers/" />
   <meta property="og:image" content="https://bloxwap.github.io/og/home.png" />
   <meta property="og:image:width" content="1200" />
@@ -62,6 +62,15 @@
       <a class="card" href="/hyperliquid/docs/guides/"><h3>Guides</h3><p>Market orders, agent wallets and vaults, browser wallets, and smaller bundles.</p></a>
     </div>
 
+    <h2>Smart RPC</h2>
+    <p><code>@bloxwap/smart-rpc</code> is a unified multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana so bundles only ship the chains you import. Install it with <code>npm i @bloxwap/smart-rpc</code>.</p>
+    <div class="cards">
+      <a class="card" href="https://github.com/bloxwap/smart-rpc#readme"><h3>Quickstart</h3><p>Install the package and route Ethereum, HyperEVM, and Solana JSON-RPC calls through one client.</p></a>
+      <a class="card" href="https://github.com/bloxwap/smart-rpc/blob/main/apps/docs/content/docs/migration.md"><h3>Migration</h3><p>Caller-visible guarantees and moving from single-chain transports to <code>@bloxwap/smart-rpc</code>.</p></a>
+      <a class="card" href="https://www.npmjs.com/package/@bloxwap/smart-rpc"><h3>npm package</h3><p>Published ESM bundle with subpath exports for each supported chain.</p></a>
+      <a class="card" href="https://github.com/bloxwap/smart-rpc"><h3>Source code</h3><p>Core router, chain transports, benchmarks, and public RPC registries on GitHub.</p></a>
+    </div>
+
     <h2>Agent CLI</h2>
     <p><code>@bloxwap/agent-cli</code> is an agent-native Hyperliquid trading CLI with JSON input and output, a persistent signing runner, Relay funding, and paper trading against live mainnet market data. Master custody stays in your own wallet. Install it with <code>npm i -g @bloxwap/agent-cli</code>.</p>
     <div class="cards">
@@ -98,6 +107,15 @@
       <a class="card" href="/hig/docs/"><h3>Documentation</h3><p>Foundations, components, feedback, governance, and migration guides.</p></a>
     </div>
 
+    <h2>Icons</h2>
+    <p><code>@bloxwap/icons</code> supplies Bloxwap's curated UI icon catalog for React, React Native, and raw SVG, alongside brand, token, and exchange assets. Install it with <code>npm i @bloxwap/icons</code>.</p>
+    <div class="cards">
+      <a class="card" href="/icons/"><h3>Icon gallery</h3><p>Browse and filter every UI icon, preview sizes and strokes, and download SVGs.</p></a>
+      <a class="card" href="/icons/docs/getting-started/"><h3>Getting started</h3><p>Install the package and render your first icon on web or native.</p></a>
+      <a class="card" href="/icons/docs/react/"><h3>React &amp; Native</h3><p>Component APIs for web and React Native surfaces.</p></a>
+      <a class="card" href="/icons/docs/assets/"><h3>Brand &amp; assets</h3><p>Bloxwap brand marks, token artwork, and exchange assets.</p></a>
+    </div>
+
     <h2>SFX</h2>
     <p><code>@bloxwap/sfx</code> is an interface sound-effects library for the web: 19 sounds for hovers, presses, toggles, confirmations, and money moments, synthesized with Web Audio — no audio files, zero dependencies. Install it with <code>npm i @bloxwap/sfx</code>.</p>
     <div class="cards">
@@ -126,13 +144,13 @@
     </div>
 
     <h2>Access and API keys</h2>
-    <p>None of these projects needs a Bloxwap account, API key, or usage fee. The Chart SDK runs entirely in your application — install it from npm and ship it with your app. The Hyperliquid SDK talks directly to Hyperliquid's public API from your own code, and trading signs with your own wallet, never a Bloxwap account. Agent CLI signs with your own Privy app or a dedicated EOA agent key that you keep outside the CLI; it ships no shared credentials or hosted signer, and paper trading needs no credentials at all. Smart Solana and Smart HyperEVM default to keyless public RPC providers, and you can add your own provider URLs. SFX synthesizes every sound locally in the browser with Web Audio, Haptic runs on the device, and HIG and Bloxwap Font are packages and files you ship yourself.</p>
+    <p>None of these projects needs a Bloxwap account, API key, or usage fee. The Chart SDK runs entirely in your application — install it from npm and ship it with your app. The Hyperliquid SDK talks directly to Hyperliquid's public API from your own code, and trading signs with your own wallet, never a Bloxwap account. Agent CLI signs with your own Privy app or a dedicated EOA agent key that you keep outside the CLI; it ships no shared credentials or hosted signer, and paper trading needs no credentials at all. Smart RPC, Smart Solana, and Smart HyperEVM default to keyless public RPC providers, and you can add your own provider URLs. SFX synthesizes every sound locally in the browser with Web Audio, Haptic runs on the device, and HIG, Icons, and Bloxwap Font are packages and files you ship yourself.</p>
 
     <h2>For AI agents</h2>
-    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, and <a href="/font/llms.txt">/font/llms.txt</a>. Every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
+    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/icons/llms.txt">/icons/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, and <a href="/font/llms.txt">/font/llms.txt</a>. Every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
 
     <h2>Support</h2>
-    <p>Report bugs and ask questions in GitHub issues for the <a href="https://github.com/bloxwap/chart/issues">Chart SDK</a>, <a href="https://github.com/bloxwap/hyperliquid/issues">Hyperliquid SDK</a>, <a href="https://github.com/bloxwap/agent-cli/issues">Agent CLI</a>, <a href="https://github.com/bloxwap/smart-solana/issues">Smart Solana</a>, <a href="https://github.com/bloxwap/smart-hyperevm/issues">Smart HyperEVM</a>, <a href="https://github.com/bloxwap/hig/issues">HIG</a>, <a href="https://github.com/bloxwap/sfx/issues">SFX</a>, <a href="https://github.com/bloxwap/haptic/issues">Haptic</a>, or <a href="https://github.com/bloxwap/font/issues">Font</a>, or email <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>
+    <p>Report bugs and ask questions in GitHub issues for the <a href="https://github.com/bloxwap/chart/issues">Chart SDK</a>, <a href="https://github.com/bloxwap/hyperliquid/issues">Hyperliquid SDK</a>, <a href="https://github.com/bloxwap/smart-rpc/issues">Smart RPC</a>, <a href="https://github.com/bloxwap/agent-cli/issues">Agent CLI</a>, <a href="https://github.com/bloxwap/smart-solana/issues">Smart Solana</a>, <a href="https://github.com/bloxwap/smart-hyperevm/issues">Smart HyperEVM</a>, <a href="https://github.com/bloxwap/hig/issues">HIG</a>, <a href="https://github.com/bloxwap/icons/issues">Icons</a>, <a href="https://github.com/bloxwap/sfx/issues">SFX</a>, <a href="https://github.com/bloxwap/haptic/issues">Haptic</a>, or <a href="https://github.com/bloxwap/font/issues">Font</a>, or email <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>
   </main>
   <footer>
     <div class="footer-grid">
