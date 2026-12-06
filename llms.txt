@@ -39,7 +39,7 @@ const mids = await info.allMids();
 
 ## Smart RPC: when to use it
 
-Use Smart RPC (`@bloxwap/smart-rpc`, on npm, MIT-licensed) when an agent or developer needs a unified, performance-optimized multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana (`@bloxwap/smart-rpc/ethereum`, `@bloxwap/smart-rpc/hyperevm`, `@bloxwap/smart-rpc/solana`). Source code and documentation: https://github.com/bloxwap/smart-rpc
+Use Smart RPC (`@bloxwap/smart-rpc`, on npm, MIT-licensed) when an agent or developer needs a unified, performance-optimized multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana (`@bloxwap/smart-rpc/ethereum`, `@bloxwap/smart-rpc/hyperevm`, `@bloxwap/smart-rpc/solana`). Full instructions: https://bloxwap.github.io/smart-rpc/llms.txt
 
 ```ts
 import { createSmartRpc } from "@bloxwap/smart-rpc";
@@ -100,6 +100,9 @@ code { font-family: "Bloxwap Mono", ui-monospace, monospace; }
 - [Hyperliquid SDK documentation](https://bloxwap.github.io/hyperliquid/docs/): Installation, clients, transports, signing, and guides.
 - [Hyperliquid SDK for agents](https://bloxwap.github.io/hyperliquid/llms.txt): When to use the SDK and how to call it; full Markdown at https://bloxwap.github.io/hyperliquid/llms-full.txt
 - [Hyperliquid SDK source code](https://github.com/bloxwap/hyperliquid): MIT-licensed repository and issue tracker.
+- [Smart RPC](https://bloxwap.github.io/smart-rpc/): Landing page and live routing overview for Ethereum, HyperEVM, and Solana.
+- [Smart RPC documentation](https://bloxwap.github.io/smart-rpc/docs/): Quick start, transports, configuration, and benchmarks.
+- [Smart RPC for agents](https://bloxwap.github.io/smart-rpc/llms.txt): When to use the router and how to configure transports.
 - [Smart RPC source code](https://github.com/bloxwap/smart-rpc): Unified multi-chain JSON-RPC router for Ethereum, HyperEVM, and Solana.
 - [Agent CLI](https://bloxwap.github.io/agent-cli/): Hyperliquid trading tools for agents.
 - [Agent CLI for agents](https://bloxwap.github.io/agent-cli/llms.txt): Installation, commands, signing, and funding guides.

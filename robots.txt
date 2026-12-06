@@ -21,6 +21,7 @@ Allow: /
 Sitemap: https://bloxwap.github.io/sitemap.xml
 Sitemap: https://bloxwap.github.io/chart/sitemap.xml
 Sitemap: https://bloxwap.github.io/hyperliquid/sitemap.xml
+Sitemap: https://bloxwap.github.io/smart-rpc/sitemap.xml
 Sitemap: https://bloxwap.github.io/agent-cli/sitemap.xml
 Sitemap: https://bloxwap.github.io/hig/sitemap.xml
 Sitemap: https://bloxwap.github.io/sfx/sitemap.xml

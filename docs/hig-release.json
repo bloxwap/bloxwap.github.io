@@ -1,9 +1,9 @@
 {
   "source": "https://github.com/bloxwap/hig",
-  "commit": "f4c23cc98d7e034062e82deba222bcb2dadbe2a1",
-  "version": "0.2.0",
-  "release": "https://github.com/bloxwap/hig/commit/f4c23cc98d7e034062e82deba222bcb2dadbe2a1",
-  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.2.0.tgz",
-  "integrity": "sha512-gQuAosZSDrEHioO3O4TN1Fj3bx0c+kA1pf3EcWNfpEf3yfYYysF9DYDV5mo1vX1ZgFQn8b7cHzn/ImCEkiQZMw==",
-  "distribution": "npm registry; no GitHub v0.2.0 tag; registry-signed with no npm provenance attestation"
+  "commit": "03aae60e4bfc54897fe04afbd0909aa146ec0633",
+  "version": "0.12.0",
+  "release": "https://github.com/bloxwap/hig/releases/tag/v0.12.0",
+  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.12.0.tgz",
+  "integrity": "sha512-3FN/w3/h7IJk6KuzeKpE2R4KcL6DHabfguvW7nRH7Gd1B1b196CwHHqiQF3l6bRbz8ou27zgDXlTZRfw/Y8imQ==",
+  "distribution": "npm registry; GitHub v0.12.0 tag"
 }

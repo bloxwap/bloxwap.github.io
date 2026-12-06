@@ -8,9 +8,10 @@
   <link rel="canonical" href="https://bloxwap.github.io/developers/" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/font/BloxwapMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css?v=0.1.2" />
-  <link rel="stylesheet" href="/assets/hig/tokens.css?v=sha872906a9" />
-  <link rel="stylesheet" href="/styles.css?v=2026-12-03-1" />
+  <link rel="stylesheet" href="/assets/hig/tokens.css?v=0.12.0" />
+  <link rel="stylesheet" href="/styles.css?v=2026-12-06-1" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bloxwap on GitHub" />
   <meta property="og:title" content="Developers — Bloxwap on GitHub" />
@@ -23,21 +24,15 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@bloxwap" />
   <meta name="twitter:image" content="https://bloxwap.github.io/og/home.png" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Bloxwap developer portal",
-    "description": "Quickstart guides, documentation, API reference, and an interactive sandbox for Bloxwap's open-source developer tools.",
-    "url": "https://bloxwap.github.io/developers/",
-    "inLanguage": "en",
-    "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-  }
-  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Bloxwap developer portal","description":"Quickstart guides, documentation, API reference, and an interactive sandbox for Bloxwap's open-source developer tools.","url":"https://bloxwap.github.io/developers/","inLanguage":"en","publisher":{"@id":"https://bloxwap.github.io/#organization"}}</script>
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" /></a>
+    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" fetchpriority="high" decoding="async" /></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/developers/" aria-current="page">Developers</a>
+      <a href="https://github.com/bloxwap">GitHub ↗</a>
+    </nav>
   </header>
   <main>
     <p class="eyebrow">Developer portal</p>
@@ -45,7 +40,7 @@
     <p class="lede">Quickstart guides, documentation, API reference, and a sandbox for Bloxwap's open-source developer tools, published under the MIT and SIL Open Font licenses.</p>
 
     <h2>Chart SDK</h2>
-    <p><code>@bloxwap/chart</code> is a zero-dependency TypeScript library for interactive financial charts that runs in browsers, workers, server rendering, and tests. Install it with <code>npm i @bloxwap/chart</code>; 0.5.0 is an early developer preview, so expect breaking changes before 1.0.</p>
+    <p><code>@bloxwap/chart</code> is a zero-dependency TypeScript library for interactive financial charts that runs in browsers, workers, server rendering, and tests. Install it with <code>bun add @bloxwap/chart</code>; 0.5.0 is an early developer preview, so expect breaking changes before 1.0.</p>
     <div class="cards">
       <a class="card" href="/chart/docs/getting-started/"><h3>Quickstart</h3><p>Install the package and render your first candlestick chart in a few minutes.</p></a>
       <a class="card" href="/chart/docs/"><h3>Documentation</h3><p>Guides for data, series, indicators, drawings, the toolbar, React, and performance.</p></a>
@@ -54,7 +49,7 @@
     </div>
 
     <h2>Hyperliquid SDK</h2>
-    <p><code>@bloxwap/hyperliquid</code> is a fast, fully typed TypeScript client for the Hyperliquid exchange API. Install it with <code>npm i @bloxwap/hyperliquid</code>.</p>
+    <p><code>@bloxwap/hyperliquid</code> is a fast, fully typed TypeScript client for the Hyperliquid exchange API. Install it with <code>bun add @bloxwap/hyperliquid</code>.</p>
     <div class="cards">
       <a class="card" href="/hyperliquid/docs/"><h3>Quickstart</h3><p>Install the package and read your first market data.</p></a>
       <a class="card" href="/hyperliquid/docs/"><h3>Documentation</h3><p>Installation, clients, transports, signing, error handling, and utilities.</p></a>
@@ -63,16 +58,16 @@
     </div>
 
     <h2>Smart RPC</h2>
-    <p><code>@bloxwap/smart-rpc</code> is a unified multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana so bundles only ship the chains you import. Install it with <code>npm i @bloxwap/smart-rpc</code>.</p>
+    <p><code>@bloxwap/smart-rpc</code> is a unified multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana so bundles only ship the chains you import. Install it with <code>bun add @bloxwap/smart-rpc</code>.</p>
     <div class="cards">
-      <a class="card" href="https://github.com/bloxwap/smart-rpc#readme"><h3>Quickstart</h3><p>Install the package and route Ethereum, HyperEVM, and Solana JSON-RPC calls through one client.</p></a>
-      <a class="card" href="https://github.com/bloxwap/smart-rpc/blob/main/apps/docs/content/docs/migration.md"><h3>Migration</h3><p>Caller-visible guarantees and moving from single-chain transports to <code>@bloxwap/smart-rpc</code>.</p></a>
-      <a class="card" href="https://www.npmjs.com/package/@bloxwap/smart-rpc"><h3>npm package</h3><p>Published ESM bundle with subpath exports for each supported chain.</p></a>
-      <a class="card" href="https://github.com/bloxwap/smart-rpc"><h3>Source code</h3><p>Core router, chain transports, benchmarks, and public RPC registries on GitHub.</p></a>
+      <a class="card" href="/smart-rpc/docs/quick-start/"><h3>Quickstart</h3><p>Install the package and route Ethereum, HyperEVM, and Solana JSON-RPC calls through one client.</p></a>
+      <a class="card" href="/smart-rpc/docs/"><h3>Documentation</h3><p>Architecture, failover strategy, configuration, public registries, and migration guides.</p></a>
+      <a class="card" href="/smart-rpc/docs/transports/"><h3>Transports</h3><p>Subpath transports for Ethereum, HyperEVM, Solana, and EVM chains with latency-aware routing.</p></a>
+      <a class="card" href="/smart-rpc/docs/benchmarks/"><h3>Benchmarks</h3><p>Router throughput, failover latency, and transport comparison benchmarks.</p></a>
     </div>
 
     <h2>Agent CLI</h2>
-    <p><code>@bloxwap/agent-cli</code> is an agent-native Hyperliquid trading CLI with JSON input and output, a persistent signing runner, Relay funding, and paper trading against live mainnet market data. Master custody stays in your own wallet. Install it with <code>npm i -g @bloxwap/agent-cli</code>.</p>
+    <p><code>@bloxwap/agent-cli</code> is an agent-native Hyperliquid trading CLI with JSON input and output, a persistent signing runner, Relay funding, and paper trading against live mainnet market data. Master custody stays in your own wallet. Install it with <code>bun add -g @bloxwap/agent-cli</code>.</p>
     <div class="cards">
       <a class="card" href="/agent-cli/docs/quickstart/"><h3>Quickstart</h3><p>Initialize a testnet agent, approve it from your wallet, fund it, and start the runner.</p></a>
       <a class="card" href="/agent-cli/docs/paper/"><h3>Paper trading</h3><p>Run every command against real mainnet market data without signing or submitting anything.</p></a>
@@ -81,7 +76,7 @@
     </div>
 
     <h2>HIG</h2>
-    <p><code>@bloxwap/hig</code> is Bloxwap's Human Interface Guidelines: design tokens, platform-neutral contracts, React and React Native components, and a chart adapter, all as subpath exports of one package. Install it with <code>npm i @bloxwap/hig</code>.</p>
+    <p><code>@bloxwap/hig</code> is Bloxwap's Human Interface Guidelines: design tokens, platform-neutral contracts, React and React Native components, and a chart adapter, all as subpath exports of one package. Install it with <code>bun add @bloxwap/hig</code>.</p>
     <div class="cards">
       <a class="card" href="/hig/docs/guides/installation/"><h3>Installation</h3><p>The package's subpath exports and the peers each one needs.</p></a>
       <a class="card" href="/hig/docs/catalog/"><h3>Component catalog</h3><p>Actions, fields, selection, navigation, overlays, status, and financial data on web and native.</p></a>
@@ -90,7 +85,7 @@
     </div>
 
     <h2>Icons</h2>
-    <p><code>@bloxwap/icons</code> supplies Bloxwap's curated UI icon catalog for React, React Native, and raw SVG, alongside brand, token, and exchange assets. Install it with <code>npm i @bloxwap/icons</code>.</p>
+    <p><code>@bloxwap/icons</code> supplies Bloxwap's curated UI icon catalog for React, React Native, and raw SVG, alongside brand, token, and exchange assets. Install it with <code>bun add @bloxwap/icons</code>.</p>
     <div class="cards">
       <a class="card" href="/icons/"><h3>Icon gallery</h3><p>Browse and filter every UI icon, preview sizes and strokes, and download SVGs.</p></a>
       <a class="card" href="/icons/docs/getting-started/"><h3>Getting started</h3><p>Install the package and render your first icon on web or native.</p></a>
@@ -99,7 +94,7 @@
     </div>
 
     <h2>SFX</h2>
-    <p><code>@bloxwap/sfx</code> is an interface sound-effects library for the web: 19 sounds for hovers, presses, toggles, confirmations, and money moments, synthesized with Web Audio — no audio files, zero dependencies. Install it with <code>npm i @bloxwap/sfx</code>.</p>
+    <p><code>@bloxwap/sfx</code> is an interface sound-effects library for the web: 19 sounds for hovers, presses, toggles, confirmations, and money moments, synthesized with Web Audio — no audio files, zero dependencies. Install it with <code>bun add @bloxwap/sfx</code>.</p>
     <div class="cards">
       <a class="card" href="/sfx/docs/getting-started/"><h3>Quickstart</h3><p>Install the package and wire your first sounds with <code>bind()</code> and <code>play()</code>.</p></a>
       <a class="card" href="/sfx/"><h3>Sound board</h3><p>Play all 19 sounds live and copy the call for each one.</p></a>
@@ -108,7 +103,7 @@
     </div>
 
     <h2>Haptic</h2>
-    <p><code>@bloxwap/haptic</code> is haptic feedback for React: one wrapper component with eleven presets and custom patterns, physical-tap ticks on iOS and vibration on capable browsers. The target keeps its handlers, ref, focus, and accessibility. Install it with <code>npm i @bloxwap/haptic</code>.</p>
+    <p><code>@bloxwap/haptic</code> is haptic feedback for React: one wrapper component with eleven presets and custom patterns, physical-tap ticks on iOS and vibration on capable browsers. The target keeps its handlers, ref, focus, and accessibility. Install it with <code>bun add @bloxwap/haptic</code>.</p>
     <div class="cards">
       <a class="card" href="/haptic/docs/"><h3>Documentation</h3><p>Add feedback to a React target without replacing its behavior.</p></a>
       <a class="card" href="/haptic/docs/patterns/"><h3>Patterns</h3><p>Eleven feedback presets and four ways to describe custom vibration.</p></a>
@@ -117,7 +112,7 @@
     </div>
 
     <h2>Font</h2>
-    <p><code>@bloxwap/font</code> ships Bloxwap Sans, Mono, and Pixel: rounded variable typefaces for interfaces, code, and screens, with multilingual companions, under the SIL Open Font License. Install it with <code>npm i @bloxwap/font</code>.</p>
+    <p><code>@bloxwap/font</code> ships Bloxwap Sans, Mono, and Pixel: rounded variable typefaces for interfaces, code, and screens, with multilingual companions, under the SIL Open Font License. Install it with <code>bun add @bloxwap/font</code>.</p>
     <div class="cards">
       <a class="card" href="/font/"><h3>Type tester</h3><p>Try Sans, Mono, and Pixel live in the browser.</p></a>
       <a class="card" href="/font/docs/installation/"><h3>Installation</h3><p>Desktop downloads, npm, self-hosted <code>@font-face</code>, Next.js, and Tailwind CSS.</p></a>
@@ -129,7 +124,7 @@
     <p>None of these projects needs a Bloxwap account, API key, or usage fee. The Chart SDK runs entirely in your application — install it from npm and ship it with your app. The Hyperliquid SDK talks directly to Hyperliquid's public API from your own code, and trading signs with your own wallet, never a Bloxwap account. Agent CLI signs with your own Privy app or a dedicated EOA agent key that you keep outside the CLI; it ships no shared credentials or hosted signer, and paper trading needs no credentials at all. Smart RPC defaults to keyless public RPC providers, and you can add your own provider URLs. SFX synthesizes every sound locally in the browser with Web Audio, Haptic runs on the device, and HIG, Icons, and Bloxwap Font are packages and files you ship yourself.</p>
 
     <h2>For AI agents</h2>
-    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/icons/llms.txt">/icons/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, and <a href="/font/llms.txt">/font/llms.txt</a>. Every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
+    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/smart-rpc/llms.txt">/smart-rpc/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/icons/llms.txt">/icons/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, and <a href="/font/llms.txt">/font/llms.txt</a>. Every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
 
     <h2>Support</h2>
     <p>Report bugs and ask questions in GitHub issues for the <a href="https://github.com/bloxwap/chart/issues">Chart SDK</a>, <a href="https://github.com/bloxwap/hyperliquid/issues">Hyperliquid SDK</a>, <a href="https://github.com/bloxwap/smart-rpc/issues">Smart RPC</a>, <a href="https://github.com/bloxwap/agent-cli/issues">Agent CLI</a>, <a href="https://github.com/bloxwap/hig/issues">HIG</a>, <a href="https://github.com/bloxwap/icons/issues">Icons</a>, <a href="https://github.com/bloxwap/sfx/issues">SFX</a>, <a href="https://github.com/bloxwap/haptic/issues">Haptic</a>, or <a href="https://github.com/bloxwap/font/issues">Font</a>, or email <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>
@@ -137,7 +132,7 @@
   <footer>
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="184" height="44" /></a>
+        <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="184" height="44" decoding="async" /></a>
         <p>The easiest way to trade.</p>
       </div>
       <nav class="footer-col" aria-label="Product">

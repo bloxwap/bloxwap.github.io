@@ -10,9 +10,10 @@
   <meta name="is-agentic-site-type" content="content" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/font/BloxwapMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css?v=0.1.2" />
-  <link rel="stylesheet" href="/assets/hig/tokens.css?v=sha872906a9" />
-  <link rel="stylesheet" href="/styles.css?v=2026-12-03-1" />
+  <link rel="stylesheet" href="/assets/hig/tokens.css?v=0.12.0" />
+  <link rel="stylesheet" href="/styles.css?v=2026-12-06-1" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bloxwap on GitHub" />
@@ -26,209 +27,11 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@bloxwap" />
   <meta name="twitter:image" content="https://bloxwap.github.io/og/home.png" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://bloxwap.github.io/#organization",
-        "name": "Bloxwap, Inc.",
-        "alternateName": "Bloxwap",
-        "url": "https://bloxwap.com",
-        "logo": "https://bloxwap.github.io/icon.svg",
-        "email": "support@bloxwap.com",
-        "description": "Bloxwap, Inc. builds trading products: the Bloxwap app for trading crypto, stocks, gold, and indices, the Bloxwap Pro terminal, and open-source developer tools.",
-        "sameAs": ["https://x.com/bloxwap", "https://github.com/bloxwap", "https://discord.com/invite/cEfkcg6JHT", "https://bloxwap.com", "https://bloxwap.pro"],
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "2261 Market Street STE 73647",
-          "addressLocality": "San Francisco",
-          "addressRegion": "CA",
-          "postalCode": "94114",
-          "addressCountry": "US"
-        },
-        "contactPoint": [{ "@type": "ContactPoint", "contactType": "customer support", "email": "support@bloxwap.com", "availableLanguage": "English" }]
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://bloxwap.github.io/#website",
-        "name": "Bloxwap on GitHub",
-        "url": "https://bloxwap.github.io/",
-        "inLanguage": "en",
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/chart/#software",
-        "name": "@bloxwap/chart",
-        "alternateName": "Bloxwap Chart SDK",
-        "description": "A zero-dependency TypeScript library for interactive financial charts on HTML canvas, with WebAssembly and SIMD math, built-in indicators, and 89 drawing tools.",
-        "url": "https://bloxwap.github.io/chart/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser, Node.js",
-        "softwareVersion": "0.5.0",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/chart",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/chart",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/hyperliquid/#software",
-        "name": "@bloxwap/hyperliquid",
-        "alternateName": "Bloxwap Hyperliquid SDK",
-        "description": "A fast, typed Hyperliquid SDK for TypeScript and JavaScript. Connect, trade, and subscribe with Bloxwap.",
-        "url": "https://bloxwap.github.io/hyperliquid/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Node.js, Bun, Web browser, React Native",
-        "softwareVersion": "0.10.0",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/hyperliquid",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/hyperliquid",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://github.com/bloxwap/smart-rpc#software",
-        "name": "@bloxwap/smart-rpc",
-        "alternateName": "Bloxwap Smart RPC",
-        "description": "Unified multi-chain JSON-RPC router for TypeScript with built-in latency-aware transports for Ethereum, HyperEVM, and Solana.",
-        "url": "https://github.com/bloxwap/smart-rpc",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Node.js, Bun, Web browser, Edge runtimes",
-        "softwareVersion": "0.6.1",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/smart-rpc",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/smart-rpc",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/agent-cli/#software",
-        "name": "@bloxwap/agent-cli",
-        "alternateName": "Bloxwap Agent CLI",
-        "description": "Hyperliquid trading CLI for agents, with JSON input and output, wallet signing, Relay funding, and paper trading on live market data.",
-        "url": "https://bloxwap.github.io/agent-cli/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Node.js, Bun",
-        "softwareVersion": "0.6.1",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/agent-cli",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/agent-cli",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/hig/#software",
-        "name": "@bloxwap/hig",
-        "alternateName": "Bloxwap Human Interface Guidelines",
-        "description": "Bloxwap's mobile-first design system: tokens, platform-neutral contracts, and React and React Native components in one package, with a chart adapter for @bloxwap/chart.",
-        "url": "https://bloxwap.github.io/hig/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser, iOS, Android",
-        "softwareVersion": "0.11.6",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/hig",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/hig",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/icons/#software",
-        "name": "@bloxwap/icons",
-        "alternateName": "Bloxwap Icons",
-        "description": "Curated UI icons for React, React Native, and SVG, plus Bloxwap brand, token, and exchange assets.",
-        "url": "https://bloxwap.github.io/icons/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser, iOS, Android",
-        "softwareVersion": "0.1.2",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/icons",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/icons",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/font/#software",
-        "name": "@bloxwap/font",
-        "alternateName": "Bloxwap Font",
-        "description": "Rounded, open-source Sans, Mono, and Pixel typefaces for interfaces, code, and screens, with variable weights and multilingual companions.",
-        "url": "https://bloxwap.github.io/font/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser",
-        "softwareVersion": "0.2.0",
-        "license": "https://openfontlicense.org/",
-        "codeRepository": "https://github.com/bloxwap/font",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/font",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/sfx/#software",
-        "name": "@bloxwap/sfx",
-        "alternateName": "Bloxwap SFX",
-        "description": "Interface sound effects for the web, synthesized with Web Audio. 19 sounds, no audio files, zero runtime dependencies; each sound renders once and every play is a single audio node.",
-        "url": "https://bloxwap.github.io/sfx/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser",
-        "softwareVersion": "0.8.0",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/sfx",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/sfx",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/haptic/#software",
-        "name": "@bloxwap/haptic",
-        "alternateName": "Bloxwap Haptic",
-        "description": "Haptic feedback for React on iOS and vibration-capable browsers. One wrapper component with eleven presets and custom patterns; the target keeps its handlers, ref, focus, and accessibility.",
-        "url": "https://bloxwap.github.io/haptic/",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web browser, iOS",
-        "softwareVersion": "0.5.1",
-        "license": "https://opensource.org/licenses/MIT",
-        "codeRepository": "https://github.com/bloxwap/haptic",
-        "downloadUrl": "https://www.npmjs.com/package/@bloxwap/haptic",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://bloxwap.github.io/screensaver/#software",
-        "name": "Bloxwap Screensaver",
-        "description": "Full-screen live price displays for Bitcoin, Solana, Ethereum, and Hyperliquid on macOS, Windows, Linux, and the web.",
-        "url": "https://bloxwap.github.io/screensaver/",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "macOS, Windows, Linux, Web browser",
-        "codeRepository": "https://github.com/bloxwap/screensaver",
-        "publisher": { "@id": "https://bloxwap.github.io/#organization" }
-      }
-    ]
-  }
-  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://bloxwap.github.io/#organization","name":"Bloxwap, Inc.","alternateName":"Bloxwap","url":"https://bloxwap.com","logo":"https://bloxwap.github.io/icon.svg","email":"support@bloxwap.com","description":"Bloxwap, Inc. builds trading products: the Bloxwap app for trading crypto, stocks, gold, and indices, the Bloxwap Pro terminal, and open-source developer tools.","sameAs":["https://x.com/bloxwap","https://github.com/bloxwap","https://discord.com/invite/cEfkcg6JHT","https://bloxwap.com","https://bloxwap.pro"],"address":{"@type":"PostalAddress","streetAddress":"2261 Market Street STE 73647","addressLocality":"San Francisco","addressRegion":"CA","postalCode":"94114","addressCountry":"US"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@bloxwap.com","availableLanguage":"English"}]},{"@type":"WebSite","@id":"https://bloxwap.github.io/#website","name":"Bloxwap on GitHub","url":"https://bloxwap.github.io/","inLanguage":"en","publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/chart/#software","name":"@bloxwap/chart","alternateName":"Bloxwap Chart SDK","description":"A zero-dependency TypeScript library for interactive financial charts on HTML canvas, with WebAssembly and SIMD math, built-in indicators, and 89 drawing tools.","url":"https://bloxwap.github.io/chart/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js","softwareVersion":"0.5.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/chart","downloadUrl":"https://www.npmjs.com/package/@bloxwap/chart","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/hyperliquid/#software","name":"@bloxwap/hyperliquid","alternateName":"Bloxwap Hyperliquid SDK","description":"A fast, typed Hyperliquid SDK for TypeScript and JavaScript. Connect, trade, and subscribe with Bloxwap.","url":"https://bloxwap.github.io/hyperliquid/","applicationCategory":"DeveloperApplication","operatingSystem":"Node.js, Bun, Web browser, React Native","softwareVersion":"0.10.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/hyperliquid","downloadUrl":"https://www.npmjs.com/package/@bloxwap/hyperliquid","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/smart-rpc/#software","name":"@bloxwap/smart-rpc","alternateName":"Bloxwap Smart RPC","description":"Unified multi-chain JSON-RPC router for TypeScript with built-in latency-aware transports for Ethereum, HyperEVM, and Solana.","url":"https://bloxwap.github.io/smart-rpc/","applicationCategory":"DeveloperApplication","operatingSystem":"Node.js, Bun, Web browser, Edge runtimes","softwareVersion":"0.6.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/smart-rpc","downloadUrl":"https://www.npmjs.com/package/@bloxwap/smart-rpc","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/agent-cli/#software","name":"@bloxwap/agent-cli","alternateName":"Bloxwap Agent CLI","description":"Hyperliquid trading CLI for agents, with JSON input and output, wallet signing, Relay funding, and paper trading on live market data.","url":"https://bloxwap.github.io/agent-cli/","applicationCategory":"DeveloperApplication","operatingSystem":"Node.js, Bun","softwareVersion":"0.6.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/agent-cli","downloadUrl":"https://www.npmjs.com/package/@bloxwap/agent-cli","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/hig/#software","name":"@bloxwap/hig","alternateName":"Bloxwap Human Interface Guidelines","description":"Bloxwap's mobile-first design system: tokens, platform-neutral contracts, and React and React Native components in one package, with a chart adapter for @bloxwap/chart.","url":"https://bloxwap.github.io/hig/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, iOS, Android","softwareVersion":"0.12.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/hig","downloadUrl":"https://www.npmjs.com/package/@bloxwap/hig","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/icons/#software","name":"@bloxwap/icons","alternateName":"Bloxwap Icons","description":"Curated UI icons for React, React Native, and SVG, plus Bloxwap brand, token, and exchange assets.","url":"https://bloxwap.github.io/icons/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, iOS, Android","softwareVersion":"0.1.2","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/icons","downloadUrl":"https://www.npmjs.com/package/@bloxwap/icons","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/font/#software","name":"@bloxwap/font","alternateName":"Bloxwap Font","description":"Rounded, open-source Sans, Mono, and Pixel typefaces for interfaces, code, and screens, with variable weights and multilingual companions.","url":"https://bloxwap.github.io/font/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","softwareVersion":"0.2.0","license":"https://openfontlicense.org/","codeRepository":"https://github.com/bloxwap/font","downloadUrl":"https://www.npmjs.com/package/@bloxwap/font","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/sfx/#software","name":"@bloxwap/sfx","alternateName":"Bloxwap SFX","description":"Interface sound effects for the web, synthesized with Web Audio. 19 sounds, no audio files, zero runtime dependencies; each sound renders once and every play is a single audio node.","url":"https://bloxwap.github.io/sfx/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","softwareVersion":"0.8.0","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/sfx","downloadUrl":"https://www.npmjs.com/package/@bloxwap/sfx","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/haptic/#software","name":"@bloxwap/haptic","alternateName":"Bloxwap Haptic","description":"Haptic feedback for React on iOS and vibration-capable browsers. One wrapper component with eleven presets and custom patterns; the target keeps its handlers, ref, focus, and accessibility.","url":"https://bloxwap.github.io/haptic/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, iOS","softwareVersion":"0.5.1","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/bloxwap/haptic","downloadUrl":"https://www.npmjs.com/package/@bloxwap/haptic","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://bloxwap.github.io/#organization"}},{"@type":"SoftwareApplication","@id":"https://bloxwap.github.io/screensaver/#software","name":"Bloxwap Screensaver","description":"Full-screen live price displays for Bitcoin, Solana, Ethereum, and Hyperliquid on macOS, Windows, Linux, and the web.","url":"https://bloxwap.github.io/screensaver/","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS, Windows, Linux, Web browser","codeRepository":"https://github.com/bloxwap/screensaver","publisher":{"@id":"https://bloxwap.github.io/#organization"}}]}</script>
 </head>
 <body class="gallery">
   <header class="nav">
-    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" /></a>
+    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" fetchpriority="high" decoding="async" /></a>
     <nav class="nav-links" aria-label="Primary">
       <a href="/developers/">Developers</a>
       <a href="https://github.com/bloxwap">GitHub ↗</a>
@@ -261,7 +64,7 @@
         <article class="exhibit span-7">
           <a class="card exhibit-link" href="/chart/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none">
                 <g class="art-grid">
                   <line x1="24" y1="44" x2="536" y2="44" />
                   <line x1="24" y1="92" x2="536" y2="92" />
@@ -319,7 +122,7 @@
         <article class="exhibit span-5">
           <a class="card exhibit-link" href="/hyperliquid/">
             <div class="exhibit-stage stage-dual" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none">
                 <g class="art-grid">
                   <line x1="24" y1="54" x2="336" y2="54" />
                   <line x1="24" y1="110" x2="336" y2="110" />
@@ -356,9 +159,9 @@
 
         <!-- 03 Smart RPC -->
         <article class="exhibit span-6">
-          <a class="card exhibit-link" href="https://github.com/bloxwap/smart-rpc">
+          <a class="card exhibit-link" href="/smart-rpc/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none">
                 <g class="art-grid">
                   <circle cx="204" cy="100" r="76" stroke-dasharray="3 5" />
                   <circle cx="204" cy="100" r="44" />
@@ -396,7 +199,7 @@
           </a>
           <div class="exhibit-foot">
             <code>@bloxwap/smart-rpc</code>
-            <a class="exhibit-repo" href="https://www.npmjs.com/package/@bloxwap/smart-rpc">npm · v0.6.1 ↗</a>
+            <a class="exhibit-repo" href="https://github.com/bloxwap/smart-rpc">bloxwap/smart-rpc ↗</a>
           </div>
         </article>
 
@@ -404,7 +207,7 @@
         <article class="exhibit span-6">
           <a class="card exhibit-link" href="/agent-cli/">
             <div class="exhibit-stage stage-neutral" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 440 200" fill="none">
                 <rect class="art-frame" x="42" y="24" width="356" height="152" rx="12" stroke-width="1.25" />
                 <line class="art-grid" x1="42" y1="54" x2="398" y2="54" />
                 <circle class="art-dot-muted" cx="62" cy="39" r="3.5" />
@@ -449,7 +252,7 @@
         <article class="exhibit span-7">
           <a class="card exhibit-link" href="/hig/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 560 220" fill="none">
                 <g class="art-grid">
                   <line x1="28" y1="36" x2="532" y2="36" />
                   <line x1="28" y1="184" x2="532" y2="184" />
@@ -495,7 +298,7 @@
         <article class="exhibit span-5">
           <a class="card exhibit-link" href="/icons/">
             <div class="exhibit-stage stage-neutral" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 360 220" fill="none">
                 <!-- 4x2 contact sheet -->
                 <g class="art-tile">
                   <rect x="34" y="34" width="64" height="64" rx="12" />
@@ -541,7 +344,7 @@
         <article class="exhibit span-4">
           <a class="card exhibit-link" href="/font/">
             <div class="exhibit-stage stage-neutral" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none">
                 <g class="art-grid">
                   <line x1="24" y1="46" x2="296" y2="46" />
                   <line x1="24" y1="86" x2="296" y2="86" stroke-dasharray="3 4" />
@@ -572,7 +375,7 @@
         <article class="exhibit span-4">
           <a class="card exhibit-link" href="/sfx/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none">
                 <line class="art-grid" x1="24" y1="100" x2="296" y2="100" />
                 <!-- Acoustic frequency spectrum -->
                 <g class="art-bar-muted">
@@ -617,7 +420,7 @@
         <article class="exhibit span-4">
           <a class="card exhibit-link" href="/haptic/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 320 200" fill="none">
                 <circle class="art-grid" cx="160" cy="100" r="78" stroke-dasharray="3 5" />
                 <circle class="art-ring-info" cx="160" cy="100" r="58" stroke-width="1.25" />
                 <circle class="art-ring-accent-soft" cx="160" cy="100" r="38" stroke-width="1.75" />
@@ -661,7 +464,7 @@
         <article class="exhibit exhibit-panoramic span-12">
           <a class="card exhibit-link" href="/screensaver/">
             <div class="exhibit-stage stage-accent" aria-hidden="true">
-              <svg class="exhibit-art" viewBox="0 0 620 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg class="exhibit-art" viewBox="0 0 620 260" fill="none">
                 <!-- Ambient monitor frame -->
                 <rect class="art-frame" x="28" y="20" width="564" height="220" rx="16" stroke-width="1.25" />
                 <!-- Corner registration marks -->
@@ -714,7 +517,7 @@
   <footer>
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="184" height="44" /></a>
+        <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="184" height="44" decoding="async" /></a>
         <p>The easiest way to trade.</p>
       </div>
       <nav class="footer-col" aria-label="Product">

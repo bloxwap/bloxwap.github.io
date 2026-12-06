@@ -1,52 +1,52 @@
-// Planted-literal tests for scripts/check.mjs (bloxwap.github.io#27). Runs the real check against a copy of
-// styles.css with one declaration appended, via CHECK_STYLES. Node built-ins only: npm run test:check
+// Unit, planted-literal, fixture, and CLI tests for scripts/check.mjs (bloxwap.github.io#27).
+// Node built-ins only: npm run test:check
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkAssets, checkStyles, findPages, runCheck} from './check.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
+const tokens = readFileSync(join(root, 'assets/hig/tokens.css'), 'utf8');
 const scratch = process.env.RUNNER_TEMP || tmpdir();
 
-/** Runs scripts/check.mjs with `extra` appended to styles.css; returns {status, output}. */
-function check(extra) {
-  const dir = mkdtempSync(join(scratch, 'check-'));
-  try {
-    const file = join(dir, 'styles.css');
-    writeFileSync(file, `${styles}\n${extra}\n`);
-    const run = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8', env: {...process.env, CHECK_STYLES: file}});
-    return {status: run.status, output: `${run.stdout}${run.stderr}`};
-  } finally {
-    rmSync(dir, {recursive: true, force: true});
-  }
+/** Evaluates styles.css with `extra` appended directly in-process. */
+function checkCss(extra) {
+  return checkStyles(`${styles}\n${extra}\n`, tokens);
 }
 
+/** Creates a fast isolated site fixture (symlinking read-only binary/asset dirs) and runs runCheck(). */
 function checkFixture(mutate = () => {}) {
   const dir = mkdtempSync(join(scratch, 'check-fixture-'));
   try {
-    for (const path of ['assets', 'og', 'developers', 'privacy']) cpSync(join(root, path), join(dir, path), {recursive: true});
-    for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(dir, path), {recursive: true});
+    symlinkSync(join(root, 'assets'), join(dir, 'assets'));
+    mkdirSync(join(dir, 'og'));
+    cpSync(join(root, 'og/home.png'), join(dir, 'og/home.png'));
+    for (const path of ['developers', 'privacy']) cpSync(join(root, path), join(dir, path), {recursive: true});
+    for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(dir, path));
     mutate(dir);
-    for (const args of [['init', '--quiet'], ['add', '.']]) {
-      const git = spawnSync('git', args, {cwd: dir, encoding: 'utf8'});
-      assert.equal(git.status, 0, git.stderr);
-    }
-    const env = {...process.env, CHECK_ROOT: dir};
-    delete env.CHECK_STYLES;
-    const run = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8', env});
-    return {status: run.status, output: `${run.stdout}${run.stderr}`};
+    return runCheck({root: dir});
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }
 }
 
-test('the committed styles.css passes', () => {
-  const {status, output} = check('');
-  assert.equal(status, 0, output);
+function editFixture(dir, file, search, replacement) {
+  const path = join(dir, file);
+  const html = readFileSync(path, 'utf8');
+  assert.notEqual(html.replace(search, replacement), html, `Fixture edit matched ${file}`);
+  writeFileSync(path, html.replace(search, replacement));
+}
+
+test('the committed styles.css and site pass', () => {
+  const result = runCheck({root});
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.pages.length, 4);
+  assert.ok(result.roleCount >= 40);
 });
 
 for (const [planted, word] of [
@@ -61,9 +61,8 @@ for (const [planted, word] of [
   ['@media (max-width: 480px) { .x { box-shadow: inset 0 0 0 1px navy; } }', 'navy'],
 ]) {
   test(`fails on ${planted}`, () => {
-    const {status, output} = check(planted);
-    assert.equal(status, 1, output);
-    assert.match(output, new RegExp(`named colour "${word}"`));
+    const {errors} = checkCss(planted);
+    assert.ok(errors.some(e => new RegExp(`named colour "${word}"`).test(e)), errors.join('\n'));
   });
 }
 
@@ -72,11 +71,18 @@ for (const [planted, expected] of [
   ['.x{color:rgb(0 0 0)}', /colour function literal/],
   ['.x{--custom-role:1}', /defines --custom-role/],
   ['.x{color:var(--hig-unknown)}', /--hig-unknown is not a role/],
+  ['.x{background:linear-gradient(var(--hig-surface), transparent)}', /use a --hig-\* colour role/],
+  ['.x{font-size:16px}', /use a --hig-\* type role/],
+  ['.x{font-weight:700}', /use a --hig-\* type role/],
+  ['.x{padding:12px}', /use a --hig-\* space role/],
+  ['.x{margin-top:1rem}', /use a --hig-\* space role/],
+  ['.x{border-radius:8px}', /use a --hig-\* radius role/],
+  ['.x{transition-duration:200ms}', /use a --hig-\* motion role/],
+  ['.brand img { height: 28px; }', /height: 28px — use a --hig-\* size \(or rem\) role/],
 ]) {
   test(`fails on ${planted}`, () => {
-    const {status, output} = check(planted);
-    assert.equal(status, 1, output);
-    assert.match(output, expected);
+    const {errors} = checkCss(planted);
+    assert.ok(errors.some(e => expected.test(e)), errors.join('\n'));
   });
 }
 
@@ -87,59 +93,111 @@ for (const allowed of [
   '.x{font-family:"Gold Sans", var(--hig-font-sans)}',
   '.x{transition:background var(--hig-motion-duration-fast) var(--hig-motion-easing-standard)}',
   '.x{width:calc(tan(45deg)*1rem)}',
+  '.x{padding:0 auto}',
+  '.x{border-radius:var(--hig-radius-sm)}',
+  '.x{min-height:2rem}',
 ]) {
   test(`allows ${allowed}`, () => {
-    const {status, output} = check(allowed);
-    assert.equal(status, 0, output);
+    const {errors} = checkCss(allowed);
+    assert.deepEqual(errors, []);
   });
 }
 
-test('fails on a px lockup height', () => {
-  const {status, output} = check('.brand img { height: 28px; }');
-  assert.equal(status, 1, output);
-  assert.match(output, /height: 28px — use a --hig-\* size \(or rem\) role/);
+test('an isolated valid fixture passes with the default stylesheet path', () => {
+  const {errors} = checkFixture();
+  assert.deepEqual(errors, []);
 });
 
-function editFixture(dir, file, search, replacement) {
-  const path = join(dir, file);
-  const html = readFileSync(path, 'utf8');
-  assert.notEqual(html.replace(search, replacement), html, `Fixture edit matched ${file}`);
-  writeFileSync(path, html.replace(search, replacement));
-}
-
-test('an isolated valid fixture passes with the default stylesheet path', () => {
-  const {status, output} = checkFixture();
-  assert.equal(status, 0, output);
+test('findPages ignores hidden directories and non-site directories', () => {
+  const dir = mkdtempSync(join(scratch, 'check-pages-'));
+  try {
+    mkdirSync(join(dir, '.hidden'));
+    mkdirSync(join(dir, 'scripts'));
+    mkdirSync(join(dir, 'sub'));
+    writeFileSync(join(dir, '.hidden/ignored.html'), '');
+    writeFileSync(join(dir, 'scripts/ignored.html'), '');
+    writeFileSync(join(dir, 'index.html'), '');
+    writeFileSync(join(dir, 'sub/page.html'), '');
+    writeFileSync(join(dir, 'README.md'), '');
+    assert.deepEqual(findPages(dir), ['index.html', 'sub/page.html']);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
 });
 
 for (const {name, file = 'index.html', search, replacement = '', expected} of [
   {name: 'missing site stylesheet', search: /  <link rel="stylesheet" href="\/styles\.css[^"]*" \/>\n/, expected: /stylesheets must be/},
-  {name: 'missing font preload', search: /  <link rel="preload"[^>]*\/>\n/, expected: /preload the Bloxwap Sans face/},
-  {name: 'inline styles', search: '</head>', replacement: '<style>.x{color:red}</style>\n</head>', expected: /inline styles bypass/},
+  {name: 'zero stylesheets (none fallback)', search: /  <link rel="stylesheet"[^\n]*\n  <link rel="stylesheet"[^\n]*\n  <link rel="stylesheet"[^\n]*\n/, expected: /\(found none\)/},
+  {name: 'missing Sans font preload', search: /  <link rel="preload" href="\/assets\/font\/BloxwapSans-Variable\.woff2"[^>]*\/>\n/, expected: /preload the Bloxwap Sans face/},
+  {name: 'missing Mono font preload', search: /  <link rel="preload" href="\/assets\/font\/BloxwapMono-Variable\.woff2"[^>]*\/>\n/, expected: /preload the Bloxwap Mono face/},
+  {name: 'inline <style> tag', search: '</head>', replacement: '<style>.x{color:red}</style>\n</head>', expected: /inline styles bypass/},
+  {name: 'inline style attribute', search: '<main>', replacement: '<main style="margin:0">', expected: /inline styles bypass/},
   {name: 'missing favicon', search: /  <link rel="icon"[^>]*\/>\n/, expected: /favicon must be the approved mark/},
   {name: 'unexpected brand image', search: 'src="/lockup.svg', replacement: 'src="/other.svg', expected: /unexpected brand image/},
   {name: 'missing OG metadata', search: /  <meta property="og:title"[^>]*\/>\n/, expected: /missing og:title/},
   {name: 'wrong OG image', search: 'content="https://bloxwap.github.io/og/home.png"', replacement: 'content="/og/wrong.png"', expected: /og:image must be the site card/},
   {name: 'missing Twitter card', search: /  <meta name="twitter:card"[^>]*\/>\n/, expected: /missing twitter:card/},
   {name: 'broken local link', search: '</main>', replacement: '<a href="/missing/">Missing</a>\n</main>', expected: /\/missing\/ does not exist/},
-  {name: 'missing project site', search: 'href="/chart/', replacement: 'href="/disabled-chart/', expected: /no link to the \/chart\/ project site/},
+  {name: 'missing project site on home', search: 'href="/chart/"', replacement: 'href="/disabled-chart/"', expected: /no link to the \/chart\/ project site/},
+  {name: 'missing smart-rpc site on home', search: 'href="/smart-rpc/"', replacement: 'href="/disabled-rpc/"', expected: /no link to the \/smart-rpc\/ project site/},
+  {name: 'missing SDK site on developers', file: 'developers/index.html', search: /href="\/smart-rpc\//g, replacement: 'href="/disabled-rpc/', expected: /developers\/index\.html: no link to the \/smart-rpc\/ project site/},
   {name: 'missing public repository', search: 'href="https://github.com/bloxwap/chart"', replacement: 'href="https://github.com/bloxwap/chart-disabled"', expected: /no GitHub link to bloxwap\/chart/},
 ]) {
   test(`rejects ${name}`, () => {
-    const {status, output} = checkFixture(dir => editFixture(dir, file, search, replacement));
-    assert.equal(status, 1, output);
-    assert.match(output, expected);
+    const {errors} = checkFixture(dir => editFixture(dir, file, search, replacement));
+    assert.ok(errors.some(e => expected.test(e)), errors.join('\n'));
   });
 }
 
 test('rejects altered lockup artwork', () => {
-  const {status, output} = checkFixture(dir => writeFileSync(join(dir, 'lockup.svg'), '<svg/>'));
-  assert.equal(status, 1, output);
-  assert.match(output, /lockup.svg differs/);
+  const {errors} = checkFixture(dir => writeFileSync(join(dir, 'lockup.svg'), '<svg/>'));
+  assert.ok(errors.some(e => /lockup\.svg differs/.test(e)));
 });
 
-test('rejects an invalid OG image', () => {
-  const {status, output} = checkFixture(dir => writeFileSync(join(dir, 'og/home.png'), Buffer.from('invalid')));
-  assert.equal(status, 1, output);
-  assert.match(output, /og\/home.png must be a 1200x630 PNG/);
+test('rejects an invalid OG image (short, wrong magic, wrong width, wrong height)', () => {
+  const dir = mkdtempSync(join(scratch, 'check-assets-'));
+  try {
+    mkdirSync(join(dir, 'og'));
+    cpSync(join(root, 'lockup.svg'), join(dir, 'lockup.svg'));
+
+    writeFileSync(join(dir, 'og/home.png'), Buffer.from('short'));
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    const badMagic = Buffer.alloc(24);
+    writeFileSync(join(dir, 'og/home.png'), badMagic);
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    const badWidth = Buffer.alloc(24);
+    badWidth.write('PNG', 1, 'latin1');
+    badWidth.writeUInt32BE(800, 16);
+    badWidth.writeUInt32BE(630, 20);
+    writeFileSync(join(dir, 'og/home.png'), badWidth);
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    const badHeight = Buffer.alloc(24);
+    badHeight.write('PNG', 1, 'latin1');
+    badHeight.writeUInt32BE(1200, 16);
+    badHeight.writeUInt32BE(600, 20);
+    writeFileSync(join(dir, 'og/home.png'), badHeight);
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('CLI entrypoint passes on the real repo and exits 1 on violations', () => {
+  const pass = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8'});
+  assert.equal(pass.status, 0, pass.stderr);
+  assert.match(pass.stdout, /HIG roles and no literals; 4 pages/);
+
+  const dir = mkdtempSync(join(scratch, 'check-cli-'));
+  try {
+    const badCss = join(dir, 'styles.css');
+    writeFileSync(badCss, `${styles}\n.x{color:#fff}\n`);
+    const fail = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8', env: {...process.env, CHECK_STYLES: badCss}});
+    assert.equal(fail.status, 1);
+    assert.match(fail.stderr, /hex colour literal/);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
 });

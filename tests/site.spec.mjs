@@ -2,7 +2,7 @@
 import {expect, test} from '@playwright/test';
 
 const PAGES = [['/', 200], ['/developers/', 200], ['/privacy/', 200], ['/no-such-page/', 404]];
-const SDK_SITES = ['/chart/', '/hyperliquid/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/'];
+const SDK_SITES = ['/chart/', '/hyperliquid/', '/smart-rpc/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/'];
 const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
 
 /** Resolves a HIG role to the computed colour the browser paints. */
@@ -32,12 +32,15 @@ for (const [path, status] of PAGES) {
       expect(failures).toEqual([]);
       const state = await page.evaluate(() => {
         const faces = [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replace(/"/g, ''));
+        const preloads = [...document.querySelectorAll('link[rel=preload][as=font]')].map(link => link.getAttribute('href'));
         return {
           background: getComputedStyle(document.documentElement).getPropertyValue('--hig-background').trim(),
           bodyFont: getComputedStyle(document.body).fontFamily,
           codeFont: getComputedStyle(document.querySelector('.eyebrow')).fontFamily,
           faces,
+          preloads,
           sans: document.fonts.check('16px "Bloxwap Sans"'),
+          mono: document.fonts.check('16px "Bloxwap Mono"'),
           bodyBackground: getComputedStyle(document.body).backgroundColor,
           bodyColor: getComputedStyle(document.body).color,
           icon: document.querySelector('link[rel=icon]').getAttribute('href'),
@@ -47,7 +50,9 @@ for (const [path, status] of PAGES) {
       expect(state.bodyFont).toMatch(/^"Bloxwap Sans"/);
       expect(state.codeFont).toMatch(/^"Bloxwap Mono"/);
       expect(state.faces).toEqual(expect.arrayContaining(['Bloxwap Sans', 'Bloxwap Mono']));
+      expect(state.preloads).toEqual(expect.arrayContaining(['/assets/font/BloxwapSans-Variable.woff2', '/assets/font/BloxwapMono-Variable.woff2']));
       expect(state.sans).toBe(true);
+      expect(state.mono).toBe(true);
       expect(state.bodyBackground).toBe(await page.evaluate(() => { const i = document.body.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--hig-background)'; const v = getComputedStyle(i).backgroundColor; i.remove(); return v; }));
       expect(state.bodyColor).toBe(await role(page, '--hig-text'));
       expect(state.icon).toBe('/icon.svg');
@@ -56,13 +61,16 @@ for (const [path, status] of PAGES) {
     test('every link shows the HIG focus ring from the keyboard', async ({page}) => {
       await open(page, path, status);
       const focus = await role(page, '--hig-focus');
-      const count = await page.locator('a[href]').count();
+      const count = await page.evaluate(() => {
+        window.__links = [...document.querySelectorAll('a[href]')];
+        return window.__links.length;
+      });
       expect(count).toBeGreaterThan(5);
       for (let i = 0; i < count; i++) {
         await page.keyboard.press('Tab');
         const ring = await page.evaluate(() => {
           const el = document.activeElement, style = getComputedStyle(el), box = el.getBoundingClientRect();
-          return {index: [...document.querySelectorAll('a[href]')].indexOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent.trim(), style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, w: box.width, h: box.height};
+          return {index: window.__links.indexOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent.trim(), style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, w: box.width, h: box.height};
         });
         expect(ring.tag, `Tab ${i + 1}`).toBe('A');
         expect(ring.style, `${ring.href} outline`).toBe('solid');

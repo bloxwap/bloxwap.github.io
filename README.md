@@ -17,7 +17,7 @@
 
 - [bloxwap/chart](https://github.com/bloxwap/chart) — Chart SDK, [docs](https://bloxwap.github.io/chart/)
 - [bloxwap/hyperliquid](https://github.com/bloxwap/hyperliquid) — Hyperliquid SDK, [docs](https://bloxwap.github.io/hyperliquid/)
-- [bloxwap/smart-rpc](https://github.com/bloxwap/smart-rpc) — unified multi-chain JSON-RPC router for Ethereum, HyperEVM, and Solana
+- [bloxwap/smart-rpc](https://github.com/bloxwap/smart-rpc) — unified multi-chain JSON-RPC router for Ethereum, HyperEVM, and Solana, [docs](https://bloxwap.github.io/smart-rpc/)
 - [bloxwap/agent-cli](https://github.com/bloxwap/agent-cli) — Hyperliquid trading tools for agents, [docs](https://bloxwap.github.io/agent-cli/)
 - [bloxwap/hig](https://github.com/bloxwap/hig) — Bloxwap Human Interface Guidelines and design system, [docs](https://bloxwap.github.io/hig/)
 - [bloxwap/icons](https://github.com/bloxwap/icons) — curated UI icons and brand/token/exchange assets, [gallery and docs](https://bloxwap.github.io/icons/)
@@ -28,7 +28,7 @@
 
 ## Local setup
 
-Requires Node.js 22 or newer.
+Requires Node.js 24 or newer.
 
 ```sh
 bun install --frozen-lockfile
@@ -45,7 +45,9 @@ Run these commands from the repository root:
 
 ```sh
 npm run build        # generate CSS, fonts, approved mark and asset hashes
-npm run check        # literal/role, page, brand and OG checks plus planted-literal tests; verifies generated assets
+npm run check        # literal/role, page, brand and OG checks plus unit tests; verifies generated assets
+npm run coverage     # enforce 100% line/branch/function coverage across all scripts/*.mjs
+npm run bench        # per-page transfer budgets, tooling latency, and static server throughput
 npm run check:npm-versions # compare gallery metadata with live npm releases
 npm run drift        # scoped HIG drift check from a checkout pinned to the published source commit
 npx playwright install chromium
@@ -61,12 +63,12 @@ The pages follow the [Bloxwap HIG](https://github.com/bloxwap/hig) plain-CSS pat
 
 - `styles.css` uses only `--hig-*` roles (colour, type, space, radius, motion, density). It defines no values of its own; `npm run check` fails on literal colours (hex, colour functions, and named colours anywhere in a value, shorthands included, outside `var(--hig-*)`), type, spacing, radius, durations or `px` heights. `scripts/check.test.mjs` (`npm run test:check`, also part of `npm run check`) plants literals to prove each rule fails.
 - The nav and footer lockups are sized in `rem`, so they scale with root text; `npm run test:e2e` checks they double at 200% text.
-- `assets/hig/tokens.css` is `@bloxwap/hig/tokens/css`, and `icon.svg` is the approved mark `@bloxwap/hig/tokens/mark.svg`, both generated from the exact npm `@bloxwap/hig@0.2.0` release. [`docs/hig-release.json`](docs/hig-release.json) and `package-lock.json` pin its registry URL and integrity hash. CI installs that same release from `bun.lock`. Both lockfiles also pin `@bloxwap/chart` 0.3.0, the one required peer of `@bloxwap/hig`. This site does not import it.
+- `assets/hig/tokens.css` is `@bloxwap/hig/tokens/css`, and `icon.svg` is the approved mark `@bloxwap/hig/tokens/mark.svg`, both generated from the exact npm `@bloxwap/hig@0.12.0` release. [`docs/hig-release.json`](docs/hig-release.json) and `bun.lock` pin its registry URL and integrity hash, and CI installs that same release. The page follows the HIG's no-resting-strokes rule: cards, pills and panels are set apart by fill, not borders.
 - `assets/font/` holds the Latin Bloxwap Sans and Mono faces from `@bloxwap/font` 0.1.2 (pinned in `package-lock.json`) and their `@font-face` rules.
 - `lockup.svg` is the supplied Bloxwap lockup, verbatim from bloxwap/font `apps/docs/public/logos/bloxwap-lockup.svg`; `npm run check` verifies its hash.
 - `og/home.png` is rendered from `scripts/og-card.html` with `npm run og`.
 
-Never edit `assets/hig/`, `assets/font/`, `assets/provenance.json` or `icon.svg` by hand. `npm run build` (also available as `npm run sync:hig`) generates these ignored outputs from the locked packages. CI checks their bytes, tests the resulting site and uploads that same directory for Pages deployment. The generated assets and vendored candidate tarballs are no longer committed; all three copied-asset drift exceptions are retired (#25). HIG 0.2.0 is one package; the unpublished `@bloxwap/hig-*` 0.1 packages 404 on npm. The 0.2.0 registry release has no GitHub `v0.2.0` tag and no npm provenance attestation. Its token CSS and mark match the source commit in `docs/hig-release.json`.
+Never edit `assets/hig/`, `assets/font/`, `assets/provenance.json` or `icon.svg` by hand. `npm run build` (also available as `npm run sync:hig`) generates these ignored outputs from the locked packages. CI checks their bytes, tests the resulting site and uploads that same directory for Pages deployment. The generated assets and vendored candidate tarballs are no longer committed; all three copied-asset drift exceptions are retired (#25). HIG is one package; the unpublished `@bloxwap/hig-*` 0.1 packages 404 on npm. The token CSS and mark match the `v0.12.0` source commit in `docs/hig-release.json`.
 
 ## Upgrading HIG
 

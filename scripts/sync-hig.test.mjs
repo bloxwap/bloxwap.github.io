@@ -1,0 +1,186 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const scratch = process.env.RUNNER_TEMP || tmpdir();
+
+function makeSyncFixture(overrides = {}) {
+  const dir = mkdtempSync(join(scratch, 'sync-hig-'));
+  const higVersion = overrides.higVersion ?? '0.2.0';
+  const higIntegrity = overrides.higIntegrity ?? 'sha512-higtest==';
+  const fontIntegrity = overrides.fontIntegrity ?? 'sha512-fonttest==';
+  const higResolved = overrides.higResolved ?? `https://registry.npmjs.org/@bloxwap/hig/-/hig-${higVersion}.tgz`;
+  const fontResolved = overrides.fontResolved ?? '';
+
+  mkdirSync(join(dir, 'docs'), {recursive: true});
+  mkdirSync(join(dir, 'node_modules/@bloxwap/hig/tokens'), {recursive: true});
+  mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans'), {recursive: true});
+  mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono'), {recursive: true});
+
+  writeFileSync(join(dir, 'docs/hig-release.json'), JSON.stringify({
+    source: 'https://github.com/bloxwap/hig',
+    commit: 'abc123',
+    version: higVersion,
+    resolved: overrides.releaseResolved ?? higResolved,
+    integrity: higIntegrity,
+  }));
+
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(overrides.packageJson ?? {
+    name: 'fixture',
+    devDependencies: {
+      '@bloxwap/hig': higVersion,
+      '@bloxwap/font': FONT_VERSION,
+    },
+  }));
+
+  const lockPackages = overrides.lockPackages ?? {
+    '@bloxwap/hig': [`@bloxwap/hig@${higVersion}`, overrides.lockHigResolved ?? '', {}, overrides.lockHigIntegrity ?? higIntegrity],
+    '@bloxwap/font': [`@bloxwap/font@${FONT_VERSION}`, fontResolved, {}, overrides.lockFontIntegrity ?? fontIntegrity],
+  };
+  writeFileSync(join(dir, 'bun.lock'), `// bun lockfile\n{\n  /* trailing comma */\n  "packages": ${JSON.stringify(lockPackages, null, 2)},\n}\n`);
+
+  if (!overrides.skipInstallHig) {
+    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/package.json'), JSON.stringify({
+      name: HIG_PACKAGE,
+      version: overrides.installedHigVersion ?? higVersion,
+      ...(overrides.omitHigExports ? {} : {
+        exports: overrides.higExports ?? {
+          './tokens/css': {types: './css.d.ts', default: './tokens/tokens.css'},
+          './tokens/mark.svg': './tokens/mark.svg',
+        },
+      }),
+    }));
+    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/tokens.css'), ':root{--hig-text:white;}\n');
+    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/mark.svg'), '<svg/>');
+  }
+
+  if (!overrides.skipInstallFont) {
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/package.json'), JSON.stringify({
+      name: '@bloxwap/font',
+      version: overrides.installedFontVersion ?? FONT_VERSION,
+    }));
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.woff2'), 'sans-bytes');
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.woff2'), 'mono-bytes');
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/bloxwap-font.css'), overrides.fontCss ?? [
+      '@font-face { font-family: "Bloxwap Sans"; src: url("./fonts/BloxwapSans/BloxwapSans-Variable.woff2") format("woff2"); font-style: normal; }',
+      '@font-face { font-family: "Bloxwap Mono"; src: url("./fonts/BloxwapMono/BloxwapMono-Variable.woff2") format("woff2"); font-style: normal; }',
+    ].join('\n'));
+  }
+
+  return dir;
+}
+
+test('parseBunLock handles comments, trailing commas, and strings containing slashes/commas', () => {
+  const parsed = parseBunLock(`{
+    // line comment
+    "url": "https://registry.npmjs.org/@bloxwap/hig,]", /* block comment */
+    "arr": [1, 2,],
+  }`);
+  assert.deepEqual(parsed, {url: 'https://registry.npmjs.org/@bloxwap/hig,]', arr: [1, 2]});
+});
+
+test('bunPackage resolves scoped, unscoped, explicit URL, missing entry, and missing integrity', () => {
+  assert.equal(bunPackage({}, '@bloxwap/hig'), undefined);
+  assert.equal(bunPackage({packages: {}}, '@bloxwap/hig'), undefined);
+  assert.deepEqual(
+    bunPackage({packages: {'@bloxwap/hig': ['@bloxwap/hig@0.2.0', '', {}, 'sha512-abc']}}, '@bloxwap/hig'),
+    {version: '0.2.0', resolved: 'https://registry.npmjs.org/@bloxwap/hig/-/hig-0.2.0.tgz', integrity: 'sha512-abc'},
+  );
+  assert.deepEqual(
+    bunPackage({packages: {playwright: ['playwright@1.0.0', '', {}]}}, 'playwright'),
+    {version: '1.0.0', resolved: 'https://registry.npmjs.org/playwright/-/playwright-1.0.0.tgz', integrity: ''},
+  );
+  assert.deepEqual(
+    bunPackage({packages: {custom: ['custom@1.0.0', 'https://example.com/c.tgz', {}, 'sha256-xyz']}}, 'custom'),
+    {version: '1.0.0', resolved: 'https://example.com/c.tgz', integrity: 'sha256-xyz'},
+  );
+});
+
+test('parseArgs handles defaults and flags', () => {
+  assert.deepEqual(parseArgs([]), {check: false, root: DEFAULT_ROOT});
+  assert.deepEqual(parseArgs(['--check', '--root', '/tmp/site']), {check: true, root: '/tmp/site'});
+});
+
+test('syncHig writes, detects up-to-date warm build, verifies, and flags stale files', () => {
+  const dir = makeSyncFixture();
+  try {
+    const logs = [];
+    const first = syncHig({root: dir, check: false, log: msg => logs.push(msg)});
+    assert.deepEqual(first, {check: false, total: 6, written: 6, unchanged: 0});
+    assert.match(logs[0], /wrote 6 files \(0 unchanged\)/);
+    assert.equal(readFileSync(join(dir, 'icon.svg'), 'utf8'), '<svg/>');
+
+    // Warm build skips writing unchanged files
+    const warm = syncHig({root: dir, check: false, log: msg => logs.push(msg)});
+    assert.deepEqual(warm, {check: false, total: 6, written: 0, unchanged: 6});
+    assert.match(logs[1], /up to date \(6 files\)/);
+
+    // Check mode passes when files match
+    const checked = syncHig({root: dir, check: true, log: msg => logs.push(msg)});
+    assert.deepEqual(checked, {check: true, total: 6, written: 0, unchanged: 0});
+    assert.match(logs[2], /verified 6 files/);
+
+    // Mutate one output file -> check fails, rebuild writes only that 1 file
+    writeFileSync(join(dir, 'icon.svg'), '<svg id="stale"/>');
+    assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), /generated files differ[\s\S]*icon\.svg/);
+    const partial = syncHig({root: dir, check: false, log: () => {}});
+    assert.deepEqual(partial, {check: false, total: 6, written: 1, unchanged: 5});
+
+    // Remove output file -> check fails on missing file
+    rmSync(join(dir, 'icon.svg'));
+    assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), /icon\.svg/);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('syncHig validates every error condition', () => {
+  const cases = [
+    ['unpublished @bloxwap/hig-* package', {packageJson: {dependencies: {'@bloxwap/hig-tokens': '0.1.0'}, devDependencies: {'@bloxwap/hig': '0.2.0'}}}, /unpublished HIG 0\.1 packages/],
+    ['missing devDependencies', {packageJson: {name: 'fixture'}}, /must use the exact reviewed registry version/],
+    ['mismatched package.json version', {packageJson: {devDependencies: {'@bloxwap/hig': '0.1.0'}}}, /must use the exact reviewed registry version/],
+    ['missing @bloxwap/hig in bun.lock', {lockPackages: {}}, /bun\.lock must resolve @bloxwap\/hig/],
+    ['mismatched release.resolved', {releaseResolved: 'https://example.com/other.tgz'}, /bun\.lock must resolve @bloxwap\/hig/],
+    ['mismatched @bloxwap/hig URL in bun.lock', {lockHigResolved: 'https://example.com/bad.tgz'}, /bun\.lock must resolve @bloxwap\/hig/],
+    ['mismatched @bloxwap/hig integrity', {lockHigIntegrity: 'sha512-wrong=='}, /integrity for @bloxwap\/hig differs/],
+    ['missing @bloxwap/font in bun.lock', {lockPackages: {'@bloxwap/hig': ['@bloxwap/hig@0.2.0', '', {}, 'sha512-higtest==']}}, /must pin @bloxwap\/font/],
+    ['wrong @bloxwap/font URL', {fontResolved: 'https://example.com/font.tgz'}, /must pin @bloxwap\/font/],
+    ['missing @bloxwap/font integrity', {lockFontIntegrity: ''}, /must pin @bloxwap\/font/],
+    ['missing node_modules/@bloxwap/hig', {skipInstallHig: true}, /@bloxwap\/hig is not installed/],
+    ['wrong installed @bloxwap/hig version', {installedHigVersion: '0.1.9'}, /@bloxwap\/hig 0\.1\.9 is installed; expected 0\.2\.0/],
+    ['missing exports field on @bloxwap/hig', {omitHigExports: true}, /does not export \.\/tokens\/css/],
+    ['non-relative export target on @bloxwap/hig', {higExports: {'./tokens/css': 'tokens/css'}}, /does not export \.\/tokens\/css/],
+    ['missing @font-face rule', {fontCss: '/* empty */'}, /has no normal Bloxwap Sans rule/],
+    ['wrong font-family in @font-face rule', {fontCss: '@font-face { font-family: "Other"; src: url("./fonts/BloxwapSans/BloxwapSans-Variable.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
+  ];
+
+  for (const [label, overrides, pattern] of cases) {
+    const dir = makeSyncFixture(overrides);
+    try {
+      assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), pattern, label);
+    } finally {
+      rmSync(dir, {recursive: true, force: true});
+    }
+  }
+});
+
+test('CLI entrypoint passes --check on repo and exits 1 on error', () => {
+  const ok = spawnSync(process.execPath, [join(root, 'scripts/sync-hig.mjs'), '--check'], {cwd: root, encoding: 'utf8'});
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /verified 6 files/);
+
+  const badDir = makeSyncFixture({lockHigIntegrity: 'sha512-wrong=='});
+  try {
+    const fail = spawnSync(process.execPath, [join(root, 'scripts/sync-hig.mjs'), '--check', '--root', badDir], {cwd: root, encoding: 'utf8'});
+    assert.equal(fail.status, 1);
+    assert.match(fail.stderr, /sync-hig: bun\.lock integrity/);
+  } finally {
+    rmSync(badDir, {recursive: true, force: true});
+  }
+});
