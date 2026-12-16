@@ -58,21 +58,21 @@ for (const [path, status] of PAGES) {
       expect(state.icon).toBe('/icon.svg');
     });
 
-    test('every link shows the HIG focus ring from the keyboard', async ({page}) => {
+    test('every link and directory control shows the HIG focus ring from the keyboard', async ({page}) => {
       await open(page, path, status);
       const focus = await role(page, '--hig-focus');
       const count = await page.evaluate(() => {
-        window.__links = [...document.querySelectorAll('a[href]')];
+        window.__links = [...document.querySelectorAll('a[href], input:checked')];
         return window.__links.length;
       });
       expect(count).toBeGreaterThan(5);
       for (let i = 0; i < count; i++) {
         await page.keyboard.press('Tab');
         const ring = await page.evaluate(() => {
-          const el = document.activeElement, style = getComputedStyle(el), box = el.getBoundingClientRect();
+          const el = document.activeElement, style = getComputedStyle(el.closest('label') ?? el), box = el.getBoundingClientRect();
           return {index: window.__links.indexOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent.trim(), style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, w: box.width, h: box.height};
         });
-        expect(ring.tag, `Tab ${i + 1}`).toBe('A');
+        expect(['A', 'INPUT'], `Tab ${i + 1}`).toContain(ring.tag);
         expect(ring.style, `${ring.href} outline`).toBe('solid');
         expect(ring.width).toBeGreaterThanOrEqual(2);
         expect(ring.color).toBe(focus);
@@ -115,6 +115,42 @@ for (const [path, status] of PAGES) {
     }
   });
 }
+
+test('selected categories remain legible under the pointer', async ({page}) => {
+  await page.goto('/');
+  const selected = page.locator('.categories label:has(:checked)');
+  await selected.hover();
+  expect(await selected.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-background'));
+});
+
+test('directory filters and layout operate together from the keyboard', async ({page}) => {
+  await page.goto('/');
+  const projects = page.locator('.project:visible');
+  const all = page.locator('input[value="all"]');
+  await all.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(projects.locator('h2')).toHaveText(['Chart', 'Hyperliquid SDK', 'Smart RPC', 'Agent CLI']);
+  await page.keyboard.press('ArrowRight');
+  await expect(projects.locator('h2')).toHaveText(['HIG', 'Icons', 'Font', 'SFX', 'Haptic']);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', {name: 'List view'})).toBeChecked();
+  await expect(projects.locator('.art:visible')).toHaveCount(0);
+  await page.getByRole('radio', {name: 'Apps'}).check();
+  await expect(projects.locator('h2')).toHaveText(['Screensaver']);
+  await all.check();
+  await page.getByRole('radio', {name: 'Grid view'}).check();
+  await expect(projects.locator('.art:visible')).toHaveCount(10);
+  await expect(projects.locator('.project-actions a:first-child')).toHaveCount(10);
+});
+
+test('home project numbers use the readable muted text role', async ({page}) => {
+  await page.goto('/');
+  const numbers = page.locator('.exhibit-num');
+  await expect(numbers).toHaveCount(10);
+  const color = await numbers.first().evaluate(el => getComputedStyle(el).color);
+  expect(color).toBe(await role(page, '--hig-muted'));
+});
 
 test('home links to every open-source project site and public repository', async ({page}) => {
   await page.goto('/');

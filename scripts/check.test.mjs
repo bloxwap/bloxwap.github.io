@@ -131,7 +131,7 @@ for (const {name, file = 'index.html', search, replacement = '', expected} of [
   {name: 'missing Sans font preload', search: /  <link rel="preload" href="\/assets\/font\/BloxwapSans-Variable\.woff2"[^>]*\/>\n/, expected: /preload the Bloxwap Sans face/},
   {name: 'missing Mono font preload', search: /  <link rel="preload" href="\/assets\/font\/BloxwapMono-Variable\.woff2"[^>]*\/>\n/, expected: /preload the Bloxwap Mono face/},
   {name: 'inline <style> tag', search: '</head>', replacement: '<style>.x{color:red}</style>\n</head>', expected: /inline styles bypass/},
-  {name: 'inline style attribute', search: '<main>', replacement: '<main style="margin:0">', expected: /inline styles bypass/},
+  {name: 'inline style attribute', search: '<main id="main" tabindex="-1">', replacement: '<main id="main" tabindex="-1" style="margin:0">', expected: /inline styles bypass/},
   {name: 'missing favicon', search: /  <link rel="icon"[^>]*\/>\n/, expected: /favicon must be the approved mark/},
   {name: 'unexpected brand image', search: 'src="/lockup.svg', replacement: 'src="/other.svg', expected: /unexpected brand image/},
   {name: 'missing OG metadata', search: /  <meta property="og:title"[^>]*\/>\n/, expected: /missing og:title/},

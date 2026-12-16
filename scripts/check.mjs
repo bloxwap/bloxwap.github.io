@@ -138,7 +138,11 @@ export function checkPages(root, pages) {
   }
   for (const [page, required] of [['index.html', PROJECT_SITES], ['developers/index.html', SDK_SITES]]) {
     const html = read(page);
-    for (const site of required) if (!html.includes(`href="${site}`)) errors.push(`${page}: no link to the ${site} project site`);
+    // Deep links to examples are additional to each project's main landing page.
+    for (const site of required) {
+      const link = page === 'index.html' ? `href="${site}"` : `href="${site}`;
+      if (!html.includes(link)) errors.push(`${page}: no link to the ${site} project site`);
+    }
   }
   const home = read('index.html');
   for (const repo of PUBLIC_REPOS) if (!home.includes(`href="https://github.com/bloxwap/${repo}"`)) errors.push(`index.html: no GitHub link to bloxwap/${repo}`);
