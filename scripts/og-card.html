@@ -9,20 +9,17 @@
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css" />
   <link rel="stylesheet" href="/assets/hig/tokens.css" />
   <style>
-    html, body { margin: 0; width: 1200px; height: 630px; background: var(--hig-background); color: var(--hig-text); }
-    .card { box-sizing: border-box; display: flex; flex-direction: column; width: 1200px; height: 630px; padding: calc(var(--hig-space-section) * 1.5) calc(var(--hig-space-section) * 1.75); border-left: var(--hig-space-xxl) solid var(--hig-action); }
-    .top { display: flex; align-items: center; justify-content: space-between; }
-    .top img { height: 48px; width: auto; }
-    .eyebrow { color: var(--hig-muted); font: var(--hig-type-label-weight) var(--hig-type-title-size)/var(--hig-type-title-line-height) var(--hig-font-mono); text-transform: uppercase; }
-    h1 { margin: auto 0 var(--hig-space-xxl); font: var(--hig-type-display-weight) calc(var(--hig-type-display-size) * 2)/calc(var(--hig-type-display-line-height) * 1.9) var(--hig-font-sans); }
-    p { margin: 0; max-width: 30em; color: var(--hig-muted); font: var(--hig-type-body-weight) var(--hig-type-title-size)/var(--hig-type-title-line-height) var(--hig-font-sans); }
+    body { margin: 0; background: var(--hig-background) url('glass.jpg') no-repeat; color: var(--hig-text); }
+    main { position: absolute; left: 60px; top: 170px; width: 604px; }
+    h1 { font: 900 97px/1.04 'Bloxwap Sans'; letter-spacing: -2px; margin: 0; }
+    span { color: var(--hig-action); }
+    p { font: 600 25px/1.35 "Bloxwap Mono"; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top"><img src="/lockup.svg" alt="Bloxwap" /><span class="eyebrow">Open-source collection</span></div>
-    <h1>Bloxwap on GitHub</h1>
-    <p>Ten open-source repositories from Bloxwap, Inc.: trading SDKs, RPC routers, design systems, typefaces, and ambient displays.</p>
-  </div>
+  <main>
+    <h1>Open source<br>at <span>Bloxwap.</span></h1>
+    <p>Tools, SDKs and design resources for building trading apps.</p>
+  </main>
 </body>
 </html>
