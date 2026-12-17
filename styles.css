@@ -120,9 +120,8 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
 }
 .gallery-hero .cta { background: var(--hig-text); }
 
-/* Project art */
 .art {
-  position: relative; isolation: isolate; color: var(--hig-action);
+  position: relative; isolation: isolate; overflow: hidden; color: var(--hig-action);
   background-image: radial-gradient(ellipse closest-side, color-mix(in srgb, currentColor 18%, transparent), transparent),
     radial-gradient(circle, color-mix(in srgb, currentColor 18%, transparent) 1px, transparent 1.5px);
   background-size: 100% 100%, 1.5rem 1.5rem;
@@ -194,7 +193,7 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
 .project { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--hig-space-xxxl); }
 .project-link { background: transparent; padding: 0; flex: 1; }
 .project-link .art {
-  aspect-ratio: 1.85; border-radius: var(--hig-radius-xl); overflow: hidden;
+  aspect-ratio: 1.85; border-radius: var(--hig-radius-xl);
   background-color: color-mix(in srgb, currentColor 6%, var(--hig-background));
 }
 .project-link .art span {
