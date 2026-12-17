@@ -58,6 +58,38 @@ for (const [path, status] of PAGES) {
       expect(state.icon).toBe('/icon.svg');
     });
 
+    test('skip link is first and moves focus to the main target', async ({page}) => {
+      await open(page, path, status);
+      const skip = page.locator('.skip-link');
+      const main = page.locator('main#main');
+      await expect(skip).toHaveAttribute('href', '#main');
+      await expect(main).toHaveAttribute('tabindex', '-1');
+      await page.keyboard.press('Tab');
+      await expect(skip).toBeFocused();
+      await skip.hover();
+      const skipStyle = await skip.evaluate(el => {
+        const s = getComputedStyle(el);
+        return {color: s.color, decoration: s.textDecorationLine, zIndex: Number(s.zIndex)};
+      });
+      expect(skipStyle.color).toBe(await role(page, '--hig-onAction'));
+      expect(skipStyle.decoration).toBe('none');
+      expect(skipStyle.zIndex).toBeGreaterThanOrEqual(100);
+      await page.keyboard.press('Enter');
+      await expect(main).toBeFocused();
+    });
+
+    test('footer headings and decorative arrows have accessible semantics', async ({page}) => {
+      await open(page, path, status);
+      await expect(page.locator('.footer-col h2')).toHaveText(['Product', 'Social', 'Company']);
+      await expect(page.locator('.footer-col h4')).toHaveCount(0);
+      await expect(page.locator('.footer-legal a')).toHaveText(['Terms', 'Privacy', 'llms.txt']);
+      expect(await page.locator('a span[aria-hidden="true"]').count()).toBeGreaterThan(0);
+      const exposedArrows = await page.locator('a').evaluateAll(links => links.flatMap(link => (
+        [...link.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && /[↗→]/.test(node.data)).map(node => node.data)
+      )));
+      expect(exposedArrows).toEqual([]);
+    });
+
     test('every link and directory control shows the HIG focus ring from the keyboard', async ({page}) => {
       await open(page, path, status);
       const focus = await role(page, '--hig-focus');
@@ -99,20 +131,35 @@ for (const [path, status] of PAGES) {
       }
     });
 
-    for (const [width, text] of [[320, '100%'], [390, '100%'], [1280, '200%']]) {
-      test(`reflows without horizontal scrolling at ${width}px with ${text} text`, async ({page}) => {
+    test('reflows without horizontal scrolling across narrow and zoomed viewports', async ({page}) => {
+      await open(page, path, status);
+      for (const [width, text] of [[320, '100%'], [320, '200%'], [390, '100%'], [1280, '200%']]) {
         await page.setViewportSize({width, height: 900});
-        await open(page, path, status);
-        if (text !== '100%') await page.evaluate(size => { document.documentElement.style.fontSize = size; }, text);
-        const overflow = await page.evaluate(() => {
+        const overflow = await page.evaluate(size => {
+          document.documentElement.style.fontSize = size === '100%' ? '' : size;
+          window.scrollTo(0, 0);
           const limit = document.documentElement.clientWidth;
           const wide = [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > limit + 0.5).map(el => `${el.tagName.toLowerCase()}.${el.className}`);
           return {scroll: document.documentElement.scrollWidth, limit, wide};
-        });
-        expect(overflow.wide).toEqual([]);
-        expect(overflow.scroll).toBeLessThanOrEqual(overflow.limit);
-      });
-    }
+        }, text);
+        expect(overflow.wide, `${width}px with ${text} text`).toEqual([]);
+        expect(overflow.scroll, `${width}px with ${text} text`).toBeLessThanOrEqual(overflow.limit);
+      }
+    });
+
+    test('footer destinations use comfortable targets on narrow screens', async ({page}) => {
+      await page.setViewportSize({width: 390, height: 900});
+      await open(page, path, status);
+      const targets = await page.locator('.footer-brand .brand, .footer-col a, .footer-legal a').evaluateAll(links => links.map(link => {
+        const box = link.getBoundingClientRect();
+        return {label: link.textContent.trim(), width: box.width, height: box.height};
+      }));
+      expect(targets.length).toBeGreaterThan(0);
+      for (const target of targets) {
+        expect(target.height, target.label).toBeGreaterThanOrEqual(48);
+        expect(target.width, target.label).toBeGreaterThanOrEqual(48);
+      }
+    });
   });
 }
 
@@ -172,10 +219,26 @@ test('home links to every open-source project site and public repository', async
   for (const repo of PUBLIC_REPOS) await expect(page.locator(`main a[href="https://github.com/bloxwap/${repo}"]`)).toHaveCount(1);
 });
 
-test('developer portal covers every SDK', async ({page}) => {
+test('developer portal covers every SDK and avoids duplicate card links', async ({page}) => {
   await page.goto('/developers/');
-  for (const name of ['Chart SDK', 'Hyperliquid SDK', 'Smart RPC', 'Agent CLI', 'HIG', 'Icons', 'SFX', 'Haptic', 'Font']) await expect(page.locator('main h2', {hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
-  for (const site of SDK_SITES) expect(await page.locator(`main a[href^="${site}"]`).count()).toBeGreaterThanOrEqual(2);
+  for (const name of ['Chart SDK', 'Hyperliquid SDK', 'Smart RPC', 'Agent CLI', 'HIG', 'Icons', 'SFX', 'Haptic', 'Font', 'Screensaver']) {
+    await expect(page.locator('main h2', {hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
+  }
+  for (const site of [...SDK_SITES, '/screensaver/']) expect(await page.locator(`main a[href^="${site}"]`).count()).toBeGreaterThanOrEqual(2);
+  const cardHrefs = await page.locator('main .cards a.card').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
+  const activeNav = page.locator('.nav-links a[aria-current="page"]');
+  await activeNav.hover();
+  expect(await activeNav.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-action'));
+});
+
+test('footer grid keeps balanced rows across desktop and tablet widths', async ({page}) => {
+  for (const width of [840, 900]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/');
+    const tops = await page.locator('.footer-col').evaluateAll(cols => cols.map(col => Math.round(col.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `footer columns align on one row at ${width}px`).toBe(1);
+  }
 });
 
 test('primary action uses the action and onAction roles at the comfortable control height', async ({page}) => {

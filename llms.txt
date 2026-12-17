@@ -14,7 +14,7 @@ Use the Bloxwap Chart SDK when an agent or developer needs to:
 - Stream live candle updates into a chart.
 - Chart without runtime dependencies, and without the library touching global `document` or `window` (it draws into a canvas you pass in; it also runs in workers, SSR, and tests).
 
-Install it with `npm install @bloxwap/chart`; 0.5.0 is an early developer preview, so expect breaking changes before 1.0. Do not use it for general business charts (pie, scatter, stacked bars). Full instructions: https://bloxwap.github.io/chart/llms.txt
+Install it with `npm install @bloxwap/chart`; 0.5.1 is an early developer preview, so expect breaking changes before 1.0. Do not use it for general business charts (pie, scatter, stacked bars). Full instructions: https://bloxwap.github.io/chart/llms.txt
 
 ## How to call it
 
@@ -39,7 +39,7 @@ const mids = await info.allMids();
 
 ## Smart RPC: when to use it
 
-Use Smart RPC (`@bloxwap/smart-rpc`, on npm, MIT-licensed) when an agent or developer needs a unified, performance-optimized multi-chain JSON-RPC router for TypeScript with subpath transports for Ethereum, HyperEVM, and Solana (`@bloxwap/smart-rpc/ethereum`, `@bloxwap/smart-rpc/hyperevm`, `@bloxwap/smart-rpc/solana`). Full instructions: https://bloxwap.github.io/smart-rpc/llms.txt
+Use Smart RPC (`@bloxwap/smart-rpc`, on npm, MIT-licensed) when an agent or developer needs an adaptive multi-chain JSON-RPC router for TypeScript with subpath transports across 22 EVM, Solana, and Tron chains (such as `@bloxwap/smart-rpc/ethereum`, `@bloxwap/smart-rpc/hyperevm`, `@bloxwap/smart-rpc/solana`, and `@bloxwap/smart-rpc/tron`). Full instructions: https://bloxwap.github.io/smart-rpc/llms.txt
 
 ```ts
 import { createSmartRpc } from "@bloxwap/smart-rpc";
@@ -52,7 +52,7 @@ const rpc = createSmartRpc({ transports: [ethereum(), hyperevm(), solana()] });
 
 ## Agent CLI: when to use it
 
-Use Agent CLI (`@bloxwap/agent-cli`, MIT-licensed) when an agent or developer needs command-line tools for Hyperliquid trading. It provides JSON commands, Privy-managed signing, Relay funding, and a persistent signing runner while master approvals and funding signatures stay in the user's wallet. Full instructions: https://bloxwap.github.io/agent-cli/llms.txt
+Use Agent CLI (`@bloxwap/agent-cli`, MIT-licensed) when an agent or developer needs command-line tools for Hyperliquid trading. It provides JSON commands, dedicated local EOA signing, Relay funding, and a persistent signing runner while master approvals and funding signatures stay in the user's wallet. Full instructions: https://bloxwap.github.io/agent-cli/llms.txt
 
 ## HIG: when to use it
 
@@ -60,15 +60,15 @@ Use the Bloxwap Human Interface Guidelines (`@bloxwap/hig`, on npm, MIT-licensed
 
 ## Icons: when to use it
 
-Use Bloxwap Icons (`@bloxwap/icons`, on npm, ISC/MIT-licensed) when an agent or developer needs Bloxwap's curated UI icon library for React, React Native, or raw SVG, or Bloxwap brand, token, and exchange assets. Icon gallery and docs: https://bloxwap.github.io/icons/ and https://bloxwap.github.io/icons/llms.txt
+Use Bloxwap Icons (`@bloxwap/icons`, on npm, licensed under ISC AND MIT) when an agent or developer needs Bloxwap's curated UI icon library for React, React Native, or raw SVG, or Bloxwap brand, token, and exchange assets. Icon gallery and docs: https://bloxwap.github.io/icons/ and https://bloxwap.github.io/icons/llms.txt
 
 ## Screensaver: when to use it
 
-Use the Bloxwap Screensaver when someone wants a live Bitcoin, Solana, Ethereum, or Hyperliquid price display as a screensaver: a native `.saver` on macOS 13+, a desktop app on Windows and Linux, or a home-screen web app on iPhone, iPad, and Android. Downloads and browser previews: https://bloxwap.github.io/screensaver/
+Use the Bloxwap Screensaver when someone wants a live Bitcoin, Solana, Ethereum, or Hyperliquid price display as a screensaver: a native `.saver` on macOS 13+, a desktop app on Windows and Linux, or a home-screen web app on iPhone, iPad, and Android. Downloads and browser previews: https://bloxwap.github.io/screensaver/ and https://bloxwap.github.io/screensaver/llms.txt
 
 ## SFX: when to use it
 
-Use SFX (`@bloxwap/sfx`, on npm, MIT-licensed) when an agent or developer needs interface sound effects for a web app: 19 sounds for hovers, presses, toggles, confirmations, and money moments, synthesized with Web Audio — no audio files, zero runtime dependencies. Each sound renders once to a buffer; every play is one AudioBufferSourceNode. Imports are SSR-safe, play() never throws, and playback waits for the first user gesture. Do not use it for long-form music or when you need to ship your own audio files. Full instructions: https://bloxwap.github.io/sfx/llms.txt
+Use SFX (`@bloxwap/sfx`, on npm, MIT-licensed) when an agent or developer needs interface sound effects for a web or React Native app: 23 sounds for hovers, presses, toggles, confirmations, and money moments — synthesized live with Web Audio on web and played from baked PCM via Expo on iOS and Android, with zero runtime JS dependencies. On the web, each sound renders once to a buffer; every play is one AudioBufferSourceNode. Imports are SSR-safe, play() never throws, and playback waits for the first user gesture. Do not use it for long-form music or when you need to ship your own audio files. Full instructions: https://bloxwap.github.io/sfx/llms.txt
 
 ```ts
 import { bind, play } from '@bloxwap/sfx';
@@ -76,6 +76,10 @@ import { bind, play } from '@bloxwap/sfx';
 bind(); // wires every data-sound-* attribute, now and later
 play('success');
 ```
+
+## Haptic: when to use it
+
+Use Bloxwap Haptic (`@bloxwap/haptic`, on npm, MIT-licensed) when an agent or developer needs haptic feedback in React or React Native: one wrapper component with eleven presets and custom patterns across iOS, Android (via Expo Haptics), and vibration-capable browsers, while preserving the target element's handlers, ref, focus, and accessibility. Full instructions: https://bloxwap.github.io/haptic/llms.txt
 
 ## Font: when to use it
 
@@ -90,7 +94,7 @@ code { font-family: "Bloxwap Mono", ui-monospace, monospace; }
 
 ## Docs
 
-- [Developer portal](https://bloxwap.github.io/developers/): Quickstart guides, documentation, API reference, and sandboxes for the Chart SDK, Hyperliquid SDK, Smart RPC, Agent CLI, HIG, Icons, SFX, Haptic, and Font.
+- [Developer portal](https://bloxwap.github.io/developers/): Quickstart guides, documentation, API reference, and sandboxes for the Chart SDK, Hyperliquid SDK, Smart RPC, Agent CLI, HIG, Icons, SFX, Haptic, Font, and Screensaver.
 
 - [Chart SDK documentation](https://bloxwap.github.io/chart/docs/): Guides, API reference, and examples.
 - [Chart SDK for agents](https://bloxwap.github.io/chart/llms.txt): When to use the library and how to install and call it.
@@ -100,10 +104,10 @@ code { font-family: "Bloxwap Mono", ui-monospace, monospace; }
 - [Hyperliquid SDK documentation](https://bloxwap.github.io/hyperliquid/docs/): Installation, clients, transports, signing, and guides.
 - [Hyperliquid SDK for agents](https://bloxwap.github.io/hyperliquid/llms.txt): When to use the SDK and how to call it; full Markdown at https://bloxwap.github.io/hyperliquid/llms-full.txt
 - [Hyperliquid SDK source code](https://github.com/bloxwap/hyperliquid): MIT-licensed repository and issue tracker.
-- [Smart RPC](https://bloxwap.github.io/smart-rpc/): Landing page and live routing overview for Ethereum, HyperEVM, and Solana.
+- [Smart RPC](https://bloxwap.github.io/smart-rpc/): Landing page and live routing overview across 22 EVM, Solana, and Tron chains.
 - [Smart RPC documentation](https://bloxwap.github.io/smart-rpc/docs/): Quick start, transports, configuration, and benchmarks.
 - [Smart RPC for agents](https://bloxwap.github.io/smart-rpc/llms.txt): When to use the router and how to configure transports.
-- [Smart RPC source code](https://github.com/bloxwap/smart-rpc): Unified multi-chain JSON-RPC router for Ethereum, HyperEVM, and Solana.
+- [Smart RPC source code](https://github.com/bloxwap/smart-rpc): Adaptive multi-chain JSON-RPC router for 22 EVM, Solana, and Tron chains.
 - [Agent CLI](https://bloxwap.github.io/agent-cli/): Hyperliquid trading tools for agents.
 - [Agent CLI for agents](https://bloxwap.github.io/agent-cli/llms.txt): Installation, commands, signing, and funding guides.
 - [Agent CLI source code](https://github.com/bloxwap/agent-cli): MIT-licensed repository and issue tracker.
@@ -113,18 +117,20 @@ code { font-family: "Bloxwap Mono", ui-monospace, monospace; }
 - [Icons gallery](https://bloxwap.github.io/icons/): Browse and filter Bloxwap's curated UI icons and download SVGs.
 - [Icons documentation](https://bloxwap.github.io/icons/docs/): Installation, React, React Native, accessibility, and brand assets.
 - [Icons for agents](https://bloxwap.github.io/icons/llms.txt): When to use the icon library and how to install it.
-- [Icons source code](https://github.com/bloxwap/icons): Repository and issue tracker.
+- [Icons source code](https://github.com/bloxwap/icons): ISC- and MIT-licensed repository and issue tracker.
 - [SFX documentation](https://bloxwap.github.io/sfx/docs/): Declarative binding, frameworks, sound design, and API reference.
 - [SFX for agents](https://bloxwap.github.io/sfx/llms.txt): When to use the library and how to call it.
-- [SFX sound board](https://bloxwap.github.io/sfx/): Play all 19 sounds live in the browser.
+- [SFX sound board](https://bloxwap.github.io/sfx/): Play all 23 sounds live in the browser.
 - [SFX source code](https://github.com/bloxwap/sfx): MIT-licensed repository and issue tracker.
 - [Haptic documentation](https://bloxwap.github.io/haptic/docs/): Presets, custom patterns, platforms, and API reference.
+- [Haptic for agents](https://bloxwap.github.io/haptic/llms.txt): When to use the library and how to call it.
 - [Haptic source code](https://github.com/bloxwap/haptic): MIT-licensed repository and issue tracker.
 - [Font type tester](https://bloxwap.github.io/font/): Try the Sans, Mono, and Pixel typefaces.
 - [Font documentation](https://bloxwap.github.io/font/docs/): Installation, font families, and multilingual support.
 - [Font source code](https://github.com/bloxwap/font): SIL Open Font License 1.1 repository and issue tracker.
 - [Screensaver downloads and previews](https://bloxwap.github.io/screensaver/): Live Bitcoin, Solana, Ethereum, and Hyperliquid screensavers for Mac, Windows, and Linux, with previews that run in the browser.
 - [Screensaver documentation](https://bloxwap.github.io/screensaver/docs/): Installation, settings, data and display, and troubleshooting.
+- [Screensaver for agents](https://bloxwap.github.io/screensaver/llms.txt): Platform matrix, installation, and configuration summary.
 - [Screensaver source code](https://github.com/bloxwap/screensaver): Desktop app, website, build workflows, and issue tracker.
 
 ## Company

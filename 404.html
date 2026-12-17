@@ -1,31 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" dir="ltr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Page not found — Bloxwap on GitHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Page not found · Bloxwap on GitHub</title>
+  <meta name="description" content="The page you requested does not exist on bloxwap.github.io." />
   <meta name="robots" content="noindex" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/font/BloxwapMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/font/bloxwap-font.css?v=0.1.2" />
   <link rel="stylesheet" href="/assets/hig/tokens.css?v=0.12.0" />
-  <link rel="stylesheet" href="/styles.css?v=2026-12-06-2" />
+  <link rel="stylesheet" href="/styles.css?v=2026-12-08" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="nav">
-    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" fetchpriority="high" decoding="async" /></a>
+    <a class="brand" href="/"><img src="/lockup.svg?v=4" alt="Bloxwap" width="117" height="28" decoding="async" /></a>
     <nav class="nav-links" aria-label="Primary">
       <a href="/developers/">Developers</a>
-      <a href="https://github.com/bloxwap">GitHub ↗</a>
+      <a href="https://github.com/bloxwap">GitHub<span aria-hidden="true">&nbsp;↗</span></a>
     </nav>
   </header>
-  <main>
-    <p class="eyebrow">404 / Off the chart</p>
+  <main id="main" class="not-found" tabindex="-1">
+    <p class="eyebrow">404 / Page not found</p>
     <h1>That page is missing.</h1>
-    <p class="lede">The page you requested does not exist on bloxwap.github.io.</p>
-    <p>Try the <a href="/developers/">developer portal</a>, the <a href="/sitemap.xml">sitemap</a> for every page on this site, or <a href="/llms.txt">/llms.txt</a> for a machine-readable summary. If a link brought you here, please tell us at <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>
-    <a class="cta" href="/">Back to Bloxwap on GitHub →</a>
+    <p>The page you requested does not exist on bloxwap.github.io. If a link brought you here, please tell us at <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>
+    <a class="cta" href="/">Back to Bloxwap on GitHub<span aria-hidden="true">&nbsp;→</span></a>
+    <nav class="not-found-links" aria-label="Site indexes">
+      <a href="/">Home</a>
+      <a href="/developers/">Developers</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
   </main>
   <footer>
     <div class="footer-grid">
@@ -34,21 +43,21 @@
         <p>The easiest way to trade.</p>
       </div>
       <nav class="footer-col" aria-label="Product">
-        <h4>Product</h4>
+        <h2>Product</h2>
         <a href="https://bloxwap.com">Home</a>
         <a href="https://bloxwap.app">Web</a>
         <a href="https://bloxwap.pro">Pro</a>
         <a href="https://bloxwap.com/#app">App</a>
       </nav>
       <nav class="footer-col" aria-label="Social">
-        <h4>Social</h4>
+        <h2>Social</h2>
         <a href="https://x.com/bloxwap">X</a>
         <a href="https://t.me/bloxwap">Telegram</a>
         <a href="https://discord.com/invite/cEfkcg6JHT">Discord</a>
         <a href="https://www.reddit.com/r/Bloxwap/">Reddit</a>
       </nav>
       <nav class="footer-col" aria-label="Company">
-        <h4>Company</h4>
+        <h2>Company</h2>
         <a href="https://bloxwap.com/blog">Blog</a>
         <a href="https://bloxwap.com/docs">Docs</a>
         <a href="https://github.com/bloxwap">GitHub</a>
@@ -57,7 +66,7 @@
     </div>
     <div class="footer-base">
       <span>© 2026 Bloxwap, Inc.</span>
-      <nav class="footer-legal" aria-label="Legal"><a href="https://bloxwap.com/docs/terms">Terms</a><span aria-hidden="true">•</span><a href="/privacy/">Privacy</a></nav>
+      <nav class="footer-legal" aria-label="Legal"><a href="https://bloxwap.com/docs/terms">Terms</a><span aria-hidden="true">•</span><a href="/privacy/">Privacy</a><span aria-hidden="true">•</span><a href="/llms.txt">llms.txt</a></nav>
     </div>
   </footer>
 </body>

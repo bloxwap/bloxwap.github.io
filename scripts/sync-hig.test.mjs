@@ -1,13 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
+import {join} from 'node:path';
+import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scratch = process.env.RUNNER_TEMP || tmpdir();
 
 function makeSyncFixture(overrides = {}) {
@@ -170,16 +167,24 @@ test('syncHig validates every error condition', () => {
   }
 });
 
-test('CLI entrypoint passes --check on repo and exits 1 on error', () => {
-  const ok = spawnSync(process.execPath, [join(root, 'scripts/sync-hig.mjs'), '--check'], {cwd: root, encoding: 'utf8'});
-  assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /verified 6 files/);
+test('CLI entrypoint passes --check on repo and exits 1 on error', t => {
+  const stdout = [];
+  const stderr = [];
+  let exitCode = 0;
+
+  t.mock.method(console, 'log', (...args) => stdout.push(args.join(' ')));
+  t.mock.method(console, 'error', (...args) => stderr.push(args.join(' ')));
+  t.mock.method(process, 'exit', code => { exitCode = code; });
+
+  main(['--check']);
+  assert.equal(exitCode, 0, stderr.join('\n'));
+  assert.match(stdout.join('\n'), /verified 6 files/);
 
   const badDir = makeSyncFixture({lockHigIntegrity: 'sha512-wrong=='});
   try {
-    const fail = spawnSync(process.execPath, [join(root, 'scripts/sync-hig.mjs'), '--check', '--root', badDir], {cwd: root, encoding: 'utf8'});
-    assert.equal(fail.status, 1);
-    assert.match(fail.stderr, /sync-hig: bun\.lock integrity/);
+    main(['--check', '--root', badDir]);
+    assert.equal(exitCode, 1);
+    assert.match(stderr.join('\n'), /sync-hig: bun\.lock integrity/);
   } finally {
     rmSync(badDir, {recursive: true, force: true});
   }
