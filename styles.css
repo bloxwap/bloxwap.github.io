@@ -141,26 +141,28 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
   background-size: 100% 100%, 2.5rem 2.5rem;
   mask-image: radial-gradient(ellipse 60% 64%, currentColor 64%, transparent);
 }
-.mark::after { inset: 3%; background-image: url('/assets/art/mark.webp'); }
-.bars::after { background-image: url('/assets/art/bars.webp'); }
-.code, .rings { color: color-mix(in srgb, var(--hig-info) 55%, var(--hig-sell)); }
-.code::after { background-image: url('/assets/art/code.webp'); }
-.rings::after { background-image: url('/assets/art/rings.webp'); }
-.key, .btc { color: color-mix(in srgb, var(--hig-warning) 70%, var(--hig-sell)); }
-.key::after { background-image: url('/assets/art/key.webp'); }
-.stack, .wave { color: var(--hig-info); }
-.stack::after { background-image: url('/assets/art/stack.webp'); }
-.star { color: var(--hig-warning); }
-.star::after { background-image: url('/assets/art/star.webp'); }
+.mark::after, .chart::after { filter: hue-rotate(34deg); }
+.mark::after { inset: 4%; transform: rotate(14deg); background-image: url('/assets/art/open-source.webp'); }
+.project .art:not(.type)::after { inset: 6%; }
+.chart::after { background-image: url('/assets/art/chart.webp'); }
+.hyperliquid, .smart-rpc { color: color-mix(in srgb, var(--hig-info) 55%, var(--hig-sell)); }
+.hyperliquid::after { background-image: url('/assets/art/hyperliquid.webp'); }
+.smart-rpc::after { background-image: url('/assets/art/smart-rpc.webp'); }
+.agent-cli, .screensaver { color: color-mix(in srgb, var(--hig-warning) 70%, var(--hig-sell)); }
+.agent-cli::after { background-image: url('/assets/art/agent-cli.webp'); }
+.hig, .sfx { color: var(--hig-info); }
+.hig::after { background-image: url('/assets/art/hig.webp'); }
+.icons { color: var(--hig-warning); }
+.icons::after { background-image: url('/assets/art/icons.webp'); }
 .type::after {
   content: 'Aa'; display: grid; place-items: center;
   font-size: calc(var(--hig-type-display-size) + var(--hig-type-display-size));
   font-variation-settings: 'wght' 780; letter-spacing: -.05em;
 }
-.wave::after { background-image: url('/assets/art/wave.webp'); }
-.heart { color: var(--hig-sell); }
-.heart::after { background-image: url('/assets/art/heart.webp'); }
-.btc::after { background-image: url('/assets/art/btc.webp'); }
+.sfx::after { background-image: url('/assets/art/sfx.webp'); }
+.haptic { color: var(--hig-sell); }
+.haptic::after { background-image: url('/assets/art/haptic.webp'); }
+.screensaver::after { background-image: url('/assets/art/screensaver.webp'); }
 
 /* Directory filters */
 #projects { border-top: 1px solid var(--hig-nested); scroll-margin-top: var(--hig-space-md); }
