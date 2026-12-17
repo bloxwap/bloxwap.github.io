@@ -123,18 +123,17 @@ test('selected categories remain legible under the pointer', async ({page}) => {
   expect(await selected.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-background'));
 });
 
-test('the hub and each project load their own artwork, with live type for Font', async ({page}) => {
+test('the hub and each project load their own glass artwork', async ({page}) => {
   await page.goto('/');
   const art = await page.locator('main .art').evaluateAll(elements => Promise.all(elements.map(async element => {
     const style = getComputedStyle(element, '::after');
-    if (style.backgroundImage === 'none') return style.content;
     const image = new Image();
     image.src = style.backgroundImage.slice(5, -2);
     await image.decode();
     return new URL(image.src).pathname;
   })));
   expect(art).toEqual(['/assets/art/open-source.webp', ...PUBLIC_REPOS.map(repo =>
-    repo === 'font' ? '"Aa"' : '/assets/art/' + repo + '.webp'
+    '/assets/art/' + repo + '.webp'
   )]);
 });
 

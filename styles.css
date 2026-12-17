@@ -142,10 +142,11 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
 }
 .mark::after, .chart::after { filter: hue-rotate(34deg); }
 .mark::after { inset: 4%; transform: rotate(14deg); background-image: url('/assets/art/open-source.webp'); }
-.project .art:not(.type)::after { inset: 6%; }
+.project .art:not(.font, .hyperliquid)::after { inset: 6%; }
 .chart::after { background-image: url('/assets/art/chart.webp'); }
-.hyperliquid, .smart-rpc { color: color-mix(in srgb, var(--hig-info) 55%, var(--hig-sell)); }
-.hyperliquid::after { background-image: url('/assets/art/hyperliquid.webp'); }
+.hyperliquid { color: color-mix(in srgb, var(--hig-action) 65%, var(--hig-info)); }
+.smart-rpc { color: color-mix(in srgb, var(--hig-info) 55%, var(--hig-sell)); }
+.hyperliquid::after { background-image: url('/assets/art/hyperliquid.webp?v=2'); }
 .smart-rpc::after { background-image: url('/assets/art/smart-rpc.webp'); }
 .agent-cli, .screensaver { color: color-mix(in srgb, var(--hig-warning) 70%, var(--hig-sell)); }
 .agent-cli::after { background-image: url('/assets/art/agent-cli.webp'); }
@@ -153,11 +154,7 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
 .hig::after { background-image: url('/assets/art/hig.webp'); }
 .icons { color: var(--hig-warning); }
 .icons::after { background-image: url('/assets/art/icons.webp'); }
-.type::after {
-  content: 'Aa'; display: grid; place-items: center;
-  font-size: calc(var(--hig-type-display-size) + var(--hig-type-display-size));
-  font-variation-settings: 'wght' 780; letter-spacing: -.05em;
-}
+.font::after { background-image: url('/assets/art/font.webp'); }
 .sfx::after { background-image: url('/assets/art/sfx.webp'); }
 .haptic { color: var(--hig-sell); }
 .haptic::after { background-image: url('/assets/art/haptic.webp'); }
