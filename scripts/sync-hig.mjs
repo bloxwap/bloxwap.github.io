@@ -2,8 +2,8 @@
 // static site. CI generates and tests these ignored outputs before uploading the Pages artifact;
 // this script is the only thing allowed to write them.
 //
-//   npm run sync:hig            # verify inputs, then write the outputs
-//   npm run sync:hig -- --check # verify inputs, then fail if a generated output differs
+//   bun run build                      # verify inputs, then write the outputs
+//   node scripts/sync-hig.mjs --check  # verify inputs, then fail if a generated output differs
 //
 // Inputs are verified before anything is read:
 //   - bun.lock pins @bloxwap/hig to the reviewed npm URL and integrity,
@@ -128,7 +128,7 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
     writeFileSync(target, bytes);
     written++;
   }
-  if (stale.length) throw new Error(`generated files differ from the pinned packages (run npm run sync:hig):\n  ${stale.join('\n  ')}`);
+  if (stale.length) throw new Error(`generated files differ from the pinned packages (run bun run build):\n  ${stale.join('\n  ')}`);
   const summary = check ? `verified ${outputs.size} files` : written ? `wrote ${written} files (${unchanged} unchanged)` : `up to date (${unchanged} files)`;
   log(`sync-hig: ${summary} from @bloxwap/hig/tokens ${release.version} and @bloxwap/font ${FONT_VERSION}`);
   return {check, total: outputs.size, written, unchanged};

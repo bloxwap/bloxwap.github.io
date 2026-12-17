@@ -1,45 +1,61 @@
 // Unit, planted-literal, fixture, and CLI tests for scripts/check.mjs (bloxwap.github.io#27).
-// Node built-ins only: npm run test:check
-import {test} from 'node:test';
+// Node built-ins only: node --test scripts/check.test.mjs
+import {after, before, test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
 import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkAssets, checkStyles, findPages, runCheck} from './check.mjs';
+import {checkAssets, checkStyles, findPages, main, runCheck} from './check.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
 const tokens = readFileSync(join(root, 'assets/hig/tokens.css'), 'utf8');
 const scratch = process.env.RUNNER_TEMP || tmpdir();
 
+let sharedFixtureDir;
+const fixtureOriginals = new Map();
+
+before(() => {
+  sharedFixtureDir = mkdtempSync(join(scratch, 'check-fixture-'));
+  symlinkSync(join(root, 'assets'), join(sharedFixtureDir, 'assets'));
+  mkdirSync(join(sharedFixtureDir, 'og'));
+  cpSync(join(root, 'og/home.png'), join(sharedFixtureDir, 'og/home.png'));
+  for (const path of ['developers', 'privacy']) cpSync(join(root, path), join(sharedFixtureDir, path), {recursive: true});
+  for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(sharedFixtureDir, path));
+});
+
+after(() => {
+  if (sharedFixtureDir) rmSync(sharedFixtureDir, {recursive: true, force: true});
+});
+
 /** Evaluates styles.css with `extra` appended directly in-process. */
 function checkCss(extra) {
   return checkStyles(`${styles}\n${extra}\n`, tokens);
 }
 
-/** Creates a fast isolated site fixture (symlinking read-only binary/asset dirs) and runs runCheck(). */
+/** Runs runCheck() against the shared site fixture, restoring only mutated files afterward. */
 function checkFixture(mutate = () => {}) {
-  const dir = mkdtempSync(join(scratch, 'check-fixture-'));
+  const touched = new Set();
+  const write = (file, content) => {
+    const target = join(sharedFixtureDir, file);
+    if (!fixtureOriginals.has(file)) fixtureOriginals.set(file, readFileSync(target));
+    touched.add(file);
+    writeFileSync(target, content);
+  };
   try {
-    symlinkSync(join(root, 'assets'), join(dir, 'assets'));
-    mkdirSync(join(dir, 'og'));
-    cpSync(join(root, 'og/home.png'), join(dir, 'og/home.png'));
-    for (const path of ['developers', 'privacy']) cpSync(join(root, path), join(dir, path), {recursive: true});
-    for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(dir, path));
-    mutate(dir);
-    return runCheck({root: dir});
+    mutate(sharedFixtureDir, write);
+    return runCheck({root: sharedFixtureDir});
   } finally {
-    rmSync(dir, {recursive: true, force: true});
+    for (const file of touched) writeFileSync(join(sharedFixtureDir, file), fixtureOriginals.get(file));
   }
 }
 
-function editFixture(dir, file, search, replacement) {
-  const path = join(dir, file);
-  const html = readFileSync(path, 'utf8');
-  assert.notEqual(html.replace(search, replacement), html, `Fixture edit matched ${file}`);
-  writeFileSync(path, html.replace(search, replacement));
+function editFixture(dir, write, file, search, replacement) {
+  const html = readFileSync(join(dir, file), 'utf8');
+  const updated = html.replace(search, replacement);
+  assert.notEqual(updated, html, `Fixture edit matched ${file}`);
+  write(file, updated);
 }
 
 test('the committed styles.css and site pass', () => {
@@ -144,13 +160,13 @@ for (const {name, file = 'index.html', search, replacement = '', expected} of [
   {name: 'missing public repository', search: 'href="https://github.com/bloxwap/chart"', replacement: 'href="https://github.com/bloxwap/chart-disabled"', expected: /no GitHub link to bloxwap\/chart/},
 ]) {
   test(`rejects ${name}`, () => {
-    const {errors} = checkFixture(dir => editFixture(dir, file, search, replacement));
+    const {errors} = checkFixture((dir, write) => editFixture(dir, write, file, search, replacement));
     assert.ok(errors.some(e => expected.test(e)), errors.join('\n'));
   });
 }
 
 test('rejects altered lockup artwork', () => {
-  const {errors} = checkFixture(dir => writeFileSync(join(dir, 'lockup.svg'), '<svg/>'));
+  const {errors} = checkFixture((_dir, write) => write('lockup.svg', '<svg/>'));
   assert.ok(errors.some(e => /lockup\.svg differs/.test(e)));
 });
 
@@ -185,19 +201,27 @@ test('rejects an invalid OG image (short, wrong magic, wrong width, wrong height
   }
 });
 
-test('CLI entrypoint passes on the real repo and exits 1 on violations', () => {
-  const pass = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8'});
-  assert.equal(pass.status, 0, pass.stderr);
-  assert.match(pass.stdout, /HIG roles and no literals; 4 pages/);
+test('CLI entrypoint passes on the real repo and exits 1 on violations', t => {
+  const stdout = [];
+  const stderr = [];
+  const EXIT = Symbol('exit');
+  let exitCode = 0;
 
-  const dir = mkdtempSync(join(scratch, 'check-cli-'));
+  t.mock.method(console, 'log', (...args) => stdout.push(args.join(' ')));
+  t.mock.method(console, 'error', (...args) => stderr.push(args.join(' ')));
+  t.mock.method(process, 'exit', code => { exitCode = code; throw EXIT; });
+
+  main({});
+  assert.equal(exitCode, 0, stderr.join('\n'));
+  assert.match(stdout.join('\n'), /HIG roles and no literals; 4 pages/);
+
+  const badCss = join(sharedFixtureDir, 'bad-styles.css');
+  writeFileSync(badCss, `${styles}\n.x{color:#fff}\n`);
   try {
-    const badCss = join(dir, 'styles.css');
-    writeFileSync(badCss, `${styles}\n.x{color:#fff}\n`);
-    const fail = spawnSync(process.execPath, [join(root, 'scripts/check.mjs')], {cwd: root, encoding: 'utf8', env: {...process.env, CHECK_STYLES: badCss}});
-    assert.equal(fail.status, 1);
-    assert.match(fail.stderr, /hex colour literal/);
+    assert.throws(() => main({CHECK_ROOT: root, CHECK_STYLES: badCss}), err => err === EXIT);
+    assert.equal(exitCode, 1);
+    assert.match(stderr.join('\n'), /hex colour literal/);
   } finally {
-    rmSync(dir, {recursive: true, force: true});
+    rmSync(badCss, {force: true});
   }
 });
