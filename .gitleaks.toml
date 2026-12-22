@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+# docs/hig-release.json stores SHA-256 asset digests and public package metadata only (no secrets).
+# The "assets/hig/tokens.css" SHA-256 digest triggers the generic-api-key rule due to "tokens" in the path.
+[[allowlists]]
+description = "docs/hig-release.json stores SHA-256 asset digests only"
+paths = [
+  '''^docs/hig-release\.json$''',
+]

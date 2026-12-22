@@ -6,25 +6,35 @@
 //   node scripts/sync-hig.mjs --check  # verify inputs, then fail if a generated output differs
 //
 // Inputs are verified before anything is read:
-//   - bun.lock pins @bloxwap/hig to the reviewed npm URL and integrity,
-//   - @bloxwap/font remains pinned to 0.1.2,
-//   - the installed packages report the pinned versions (CI's bun install --frozen-lockfile checks bun.lock).
+//   - bun.lock pins @bloxwap/hig and @bloxwap/font to the reviewed npm URLs and integrity hashes,
+//   - the installed packages report the pinned versions (CI's bun install --frozen-lockfile checks bun.lock),
+//   - package exports and font paths are realpath-confined inside their installed package directories,
+//   - generated asset bytes match the expected SHA-256 digests pinned in docs/hig-release.json.
 // Outputs are byte-for-byte package files, except assets/font/bloxwap-font.css, which keeps the
 // package's own @font-face rules for the two faces the site uses and only rewrites their URLs.
 import {createHash} from 'node:crypto';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {dirname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const HIG_PACKAGE = '@bloxwap/hig';
-export const FONT_VERSION = '0.1.2';
+export const FONT_VERSION = '0.4.0';
 const FACES = [
-  ['Bloxwap Sans', 'fonts/BloxwapSans/BloxwapSans-Variable.woff2'],
-  ['Bloxwap Mono', 'fonts/BloxwapMono/BloxwapMono-Variable.woff2'],
+  ['Bloxwap Sans', 'css/sans-full.css', 'fonts/BloxwapSans/BloxwapSans-Variable.woff2'],
+  ['Bloxwap Mono', 'css/mono-full.css', 'fonts/BloxwapMono/BloxwapMono-Variable.woff2'],
 ];
 
 const sha = (algorithm, bytes, encoding = 'hex') => createHash(algorithm).update(bytes).digest(encoding);
+const isWithin = (base, candidate) => candidate === base || candidate.startsWith(base + sep);
+
+function resolveContained(pkgDir, pkgReal, relPath, label) {
+  const candidate = resolve(pkgDir, relPath);
+  if (!isWithin(pkgDir, candidate)) throw new Error(`${label} escapes package directory`);
+  const realPath = realpathSync(candidate);
+  if (!isWithin(pkgReal, realPath)) throw new Error(`${label} resolves outside package directory`);
+  return realPath;
+}
 
 /** Safely parses Bun's JSONC lockfile (comments and trailing commas) without eval. */
 export function parseBunLock(text) {
@@ -67,6 +77,7 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
   if (tokensLock.integrity !== release.integrity) throw new Error('bun.lock integrity for @bloxwap/hig differs from the reviewed registry release');
   const fontLock = bunPackage(bunLock, '@bloxwap/font');
   if (fontLock?.version !== FONT_VERSION || fontLock.resolved !== `https://registry.npmjs.org/@bloxwap/font/-/font-${FONT_VERSION}.tgz` || !fontLock.integrity) throw new Error(`bun.lock must pin @bloxwap/font ${FONT_VERSION} from the npm registry`);
+  if (release.font?.integrity && fontLock.integrity !== release.font.integrity) throw new Error('bun.lock integrity for @bloxwap/font differs from the reviewed registry release');
 
   // 2. Installed packages.
   const pkg = name => join(root, 'node_modules', name);
@@ -78,30 +89,42 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
   }
 
   // 3. Outputs. Token CSS and the approved mark are the public @bloxwap/hig/tokens entries.
-  const hig = pkg(HIG_PACKAGE), font = pkg('@bloxwap/font');
+  const hig = resolve(pkg(HIG_PACKAGE)), font = resolve(pkg('@bloxwap/font'));
+  const higReal = realpathSync(hig), fontReal = realpathSync(font);
   const higExports = JSON.parse(readFileSync(join(hig, 'package.json'), 'utf8')).exports ?? {};
   const higEntry = spec => {
     const entry = higExports[spec];
     const target = typeof entry === 'object' && entry !== null ? entry.default : entry;
     if (typeof target !== 'string' || !target.startsWith('./')) throw new Error(`${HIG_PACKAGE} does not export ${spec}`);
-    return join(hig, target);
+    return resolveContained(hig, higReal, target, `${HIG_PACKAGE} export ${spec}`);
   };
-  const fontCss = readFileSync(join(font, 'bloxwap-font.css'), 'utf8');
-  const faceRules = FACES.map(([family, file]) => {
-    const rule = fontCss.match(/@font-face\s*\{[^}]*\}/g)?.find(block => block.includes(`url("./${file}")`) && /font-style:\s*normal/.test(block));
+  const faceRules = FACES.map(([family, cssFile, file]) => {
+    const fontCss = readFileSync(resolveContained(font, fontReal, cssFile, `@bloxwap/font ${cssFile}`), 'utf8');
+    const urlRef = `url("../${file}")`;
+    const rule = fontCss.match(/@font-face\s*\{[^}]*\}/g)?.find(block => block.includes(urlRef) && /font-style:\s*normal/.test(block));
     if (!rule || !rule.includes(`font-family: "${family}"`)) throw new Error(`@bloxwap/font ${FONT_VERSION} has no normal ${family} rule for ${file}`);
-    return rule.replace(`url("./${file}")`, `url("./${file.split('/').pop()}")`);
+    return rule.replace(urlRef, `url("./${file.split('/').pop()}")`);
   });
 
   const outputs = new Map([
     ['assets/hig/tokens.css', readFileSync(higEntry('./tokens/css'))],
     ['icon.svg', readFileSync(higEntry('./tokens/mark.svg'))],
-    ...FACES.map(([, file]) => [`assets/font/${file.split('/').pop()}`, readFileSync(join(font, file))]),
+    ...FACES.map(([, , file]) => [`assets/font/${file.split('/').pop()}`, readFileSync(resolveContained(font, fontReal, file, `@bloxwap/font ${file}`))]),
     ['assets/font/bloxwap-font.css', Buffer.from(
-      `/* Generated by scripts/sync-hig.mjs from @bloxwap/font ${FONT_VERSION} bloxwap-font.css (SIL Open Font License 1.1).\n` +
-      ` * Only the Latin Sans and Mono faces this site uses; URLs point at the copied files. Do not edit. */\n` +
+      `/* Generated by scripts/sync-hig.mjs from @bloxwap/font ${FONT_VERSION} css/sans-full.css and css/mono-full.css (SIL Open Font License 1.1).\n` +
+      ` * Only the core Sans and Mono faces this site uses; URLs point at the copied files. Do not edit. */\n` +
       `${faceRules.join('\n')}\n`)],
   ]);
+
+  if (release.outputs) {
+    for (const [path, expectedSha] of Object.entries(release.outputs)) {
+      const bytes = outputs.get(path);
+      if (!bytes || sha('sha256', bytes) !== expectedSha) {
+        throw new Error(`generated asset ${path} SHA-256 differs from docs/hig-release.json`);
+      }
+    }
+  }
+
   const manifest = {
     generatedBy: 'scripts/sync-hig.mjs',
     hig: {package: HIG_PACKAGE, commit: release.commit, version: release.version, resolved: tokensLock.resolved, integrity: tokensLock.integrity},

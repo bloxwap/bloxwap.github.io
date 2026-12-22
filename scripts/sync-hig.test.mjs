@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
@@ -17,6 +17,7 @@ function makeSyncFixture(overrides = {}) {
 
   mkdirSync(join(dir, 'docs'), {recursive: true});
   mkdirSync(join(dir, 'node_modules/@bloxwap/hig/tokens'), {recursive: true});
+  mkdirSync(join(dir, 'node_modules/@bloxwap/font/css'), {recursive: true});
   mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans'), {recursive: true});
   mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono'), {recursive: true});
 
@@ -26,6 +27,8 @@ function makeSyncFixture(overrides = {}) {
     version: higVersion,
     resolved: overrides.releaseResolved ?? higResolved,
     integrity: higIntegrity,
+    ...(overrides.releaseFont ? {font: overrides.releaseFont} : {}),
+    ...(overrides.releaseOutputs ? {outputs: overrides.releaseOutputs} : {}),
   }));
 
   writeFileSync(join(dir, 'package.json'), JSON.stringify(overrides.packageJson ?? {
@@ -64,10 +67,14 @@ function makeSyncFixture(overrides = {}) {
     }));
     writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.woff2'), 'sans-bytes');
     writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.woff2'), 'mono-bytes');
-    writeFileSync(join(dir, 'node_modules/@bloxwap/font/bloxwap-font.css'), overrides.fontCss ?? [
-      '@font-face { font-family: "Bloxwap Sans"; src: url("./fonts/BloxwapSans/BloxwapSans-Variable.woff2") format("woff2"); font-style: normal; }',
-      '@font-face { font-family: "Bloxwap Mono"; src: url("./fonts/BloxwapMono/BloxwapMono-Variable.woff2") format("woff2"); font-style: normal; }',
-    ].join('\n'));
+    writeFileSync(
+      join(dir, 'node_modules/@bloxwap/font/css/sans-full.css'),
+      overrides.sansCss ?? '@font-face { font-family: "Bloxwap Sans"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2") format("woff2"); font-style: normal; }\n',
+    );
+    writeFileSync(
+      join(dir, 'node_modules/@bloxwap/font/css/mono-full.css'),
+      overrides.monoCss ?? '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.woff2") format("woff2"); font-style: normal; }\n',
+    );
   }
 
   return dir;
@@ -149,12 +156,15 @@ test('syncHig validates every error condition', () => {
     ['missing @bloxwap/font in bun.lock', {lockPackages: {'@bloxwap/hig': ['@bloxwap/hig@0.2.0', '', {}, 'sha512-higtest==']}}, /must pin @bloxwap\/font/],
     ['wrong @bloxwap/font URL', {fontResolved: 'https://example.com/font.tgz'}, /must pin @bloxwap\/font/],
     ['missing @bloxwap/font integrity', {lockFontIntegrity: ''}, /must pin @bloxwap\/font/],
+    ['mismatched @bloxwap/font integrity against release pin', {releaseFont: {integrity: 'sha512-expected=='}}, /integrity for @bloxwap\/font differs/],
     ['missing node_modules/@bloxwap/hig', {skipInstallHig: true}, /@bloxwap\/hig is not installed/],
     ['wrong installed @bloxwap/hig version', {installedHigVersion: '0.1.9'}, /@bloxwap\/hig 0\.1\.9 is installed; expected 0\.2\.0/],
     ['missing exports field on @bloxwap/hig', {omitHigExports: true}, /does not export \.\/tokens\/css/],
     ['non-relative export target on @bloxwap/hig', {higExports: {'./tokens/css': 'tokens/css'}}, /does not export \.\/tokens\/css/],
-    ['missing @font-face rule', {fontCss: '/* empty */'}, /has no normal Bloxwap Sans rule/],
-    ['wrong font-family in @font-face rule', {fontCss: '@font-face { font-family: "Other"; src: url("./fonts/BloxwapSans/BloxwapSans-Variable.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
+    ['path traversal export target on @bloxwap/hig', {higExports: {'./tokens/css': './../outside.css', './tokens/mark.svg': './tokens/mark.svg'}}, /escapes package directory/],
+    ['missing @font-face rule', {sansCss: '/* empty */'}, /has no normal Bloxwap Sans rule/],
+    ['wrong font-family in @font-face rule', {sansCss: '@font-face { font-family: "Other"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
+    ['tampered output digest against release pin', {releaseOutputs: {'icon.svg': '0'.repeat(64)}}, /generated asset icon\.svg SHA-256 differs/],
   ];
 
   for (const [label, overrides, pattern] of cases) {
@@ -164,6 +174,20 @@ test('syncHig validates every error condition', () => {
     } finally {
       rmSync(dir, {recursive: true, force: true});
     }
+  }
+});
+
+test('syncHig rejects symlink exports resolving outside the package directory', () => {
+  const dir = makeSyncFixture();
+  const outside = mkdtempSync(join(scratch, 'sync-hig-outside-'));
+  try {
+    writeFileSync(join(outside, 'evil.css'), ':root{--hig-text:red;}\n');
+    rmSync(join(dir, 'node_modules/@bloxwap/hig/tokens/tokens.css'));
+    symlinkSync(join(outside, 'evil.css'), join(dir, 'node_modules/@bloxwap/hig/tokens/tokens.css'));
+    assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), /resolves outside package directory/);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+    rmSync(outside, {recursive: true, force: true});
   }
 });
 
