@@ -5,23 +5,23 @@
     "": {
       "name": "bloxwap.github.io",
       "devDependencies": {
-        "@bloxwap/font": "0.1.2",
-        "@bloxwap/hig": "0.12.0",
-        "@playwright/test": "1.64.1",
+        "@bloxwap/font": "0.4.0",
+        "@bloxwap/hig": "0.17.0",
+        "@playwright/test": "1.66.1",
       },
     },
   },
   "packages": {
-    "@bloxwap/chart": ["@bloxwap/chart@0.3.0", "", { "peerDependencies": { "react": ">=18" }, "optionalPeers": ["react"] }, "sha512-Iq+MVf2yhTQPBGEiZn6tmq35mDVptjujnQVaz202wtrQDxbqHRmPPDXnYseWYVoOw8kSkhL0ysy9ABgQvFYf9g=="],
+    "@bloxwap/chart": ["@bloxwap/chart@0.5.0", "", { "peerDependencies": { "react": ">=18" }, "optionalPeers": ["react"] }, "sha512-OuJxMb0qylqlDlkNAV65YI5EQG1u21JoK8HnafdVMTfppf8yOLW0XzES5SDzOi9YjLgpWRasS0via0X0tVogew=="],
 
-    "@bloxwap/font": ["@bloxwap/font@0.1.2", "", { "peerDependencies": { "next": ">=15.0.0" }, "optionalPeers": ["next"] }, "sha512-3aWepyHUKhbRtpIZxYYN4ixY703YsKXcfgsRQR1BjiH8hkvahm/xfCkzFhb8fKoN6g1y6vTSb9FA5HCxJ9O0uQ=="],
+    "@bloxwap/font": ["@bloxwap/font@0.4.0", "", { "peerDependencies": { "next": ">=15.0.0" }, "optionalPeers": ["next"] }, "sha512-TGA3vHftgoW0r1mzhUGxvUVY2kZnkvo0C+/1QHXPVaQk7UrhC1BttfycH9uwZCTt2tqz2zhVxxC9vsUrSl9pUg=="],
 
-    "@bloxwap/hig": ["@bloxwap/hig@0.12.0", "", { "peerDependencies": { "@bloxwap/chart": "^0.3.0 || ^0.4.0 || ^0.5.0", "@bloxwap/haptic": "^0.2.0 || ^0.3.0 || ^0.4.0", "@bloxwap/icons": "^0.1.0", "@bloxwap/sfx": "^0.2.0 || ^0.3.0", "@radix-ui/react-dialog": "^1.1.15", "@radix-ui/react-dropdown-menu": "^2.1.16", "@radix-ui/react-popover": "^1.1.15", "@radix-ui/react-tooltip": "^1.2.8", "@react-native-community/blur": "4.4.1", "@react-native-community/slider": "5.0.1 || 5.1.2 || 5.2.1", "expo-audio": "~1.1.1 || ~55.0.18 || ~58.0.10", "expo-haptics": "~15.0.7 || ~55.0.18 || ~58.0.7", "react": "^19.1.0", "react-dom": "^19.1.0", "react-native": "^0.81.5 || ^0.83.10 || ^0.88.0", "react-native-gesture-handler": "^2.28.0 || ^3.3.0", "react-native-reanimated": ">=4.1.1 <4.8.0", "react-native-safe-area-context": "~5.6.0 || ~5.10.1 || ~5.11.1", "react-native-svg": "15.12.1 || 15.15.3 || 15.16.0", "react-native-worklets": "^0.5.1 || ^0.7.4 || ^0.13.0", "sonner": "^2.0.0" }, "optionalPeers": ["@bloxwap/haptic", "@bloxwap/icons", "@bloxwap/sfx", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-popover", "@radix-ui/react-tooltip", "@react-native-community/blur", "@react-native-community/slider", "expo-audio", "expo-haptics", "react", "react-dom", "react-native", "react-native-gesture-handler", "react-native-reanimated", "react-native-safe-area-context", "react-native-svg", "react-native-worklets", "sonner"] }, "sha512-3FN/w3/h7IJk6KuzeKpE2R4KcL6DHabfguvW7nRH7Gd1B1b196CwHHqiQF3l6bRbz8ou27zgDXlTZRfw/Y8imQ=="],
+    "@bloxwap/hig": ["@bloxwap/hig@0.17.0", "", { "peerDependencies": { "@bloxwap/chart": "^0.3.0 || ^0.4.0 || ^0.5.0", "@bloxwap/haptic": "^0.2.0 || ^0.3.0 || ^0.4.0", "@bloxwap/icons": "^0.1.0", "@bloxwap/sfx": "^0.2.0 || ^0.3.0", "@radix-ui/react-dialog": "^1.1.15", "@radix-ui/react-dropdown-menu": "^2.1.16", "@radix-ui/react-popover": "^1.1.15", "@radix-ui/react-tooltip": "^1.2.8", "@react-native-community/blur": "4.4.1", "@react-native-community/slider": "5.0.1 || 5.1.2 || 5.2.1", "expo-audio": "~1.1.1 || ~55.0.18 || ~58.0.10", "expo-haptics": "~15.0.7 || ~55.0.18 || ~58.0.7", "react": "^19.1.0", "react-dom": "^19.1.0", "react-native": "^0.81.5 || ^0.83.10 || ^0.88.0", "react-native-gesture-handler": "^2.28.0 || ^3.3.0", "react-native-reanimated": ">=4.1.1 <4.8.0", "react-native-safe-area-context": "~5.6.0 || ~5.10.1 || ~5.11.1", "react-native-svg": "15.12.1 || 15.15.3 || 15.16.0", "react-native-worklets": "^0.5.1 || ^0.7.4 || ^0.13.0", "sonner": "^2.0.0" }, "optionalPeers": ["@bloxwap/haptic", "@bloxwap/icons", "@bloxwap/sfx", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-popover", "@radix-ui/react-tooltip", "@react-native-community/blur", "@react-native-community/slider", "expo-audio", "expo-haptics", "react", "react-dom", "react-native", "react-native-gesture-handler", "react-native-reanimated", "react-native-safe-area-context", "react-native-svg", "react-native-worklets", "sonner"] }, "sha512-9kiHb5UaZ1rDp0I2h3Ab5N6BAOGEQh5E6lGBHR7g96sqTZ7qpOgstZEZ7oocumXN/rfK9IPjNs9GLyk5iRXuNw=="],
 
-    "@playwright/test": ["@playwright/test@1.64.1", "", { "dependencies": { "playwright": "1.64.1" }, "bin": { "playwright": "cli.js" } }, "sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg=="],
+    "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
-    "playwright": ["playwright@1.64.1", "", { "dependencies": { "playwright-core": "1.64.1" }, "bin": { "playwright": "cli.js" } }, "sha512-HCrVhHr5QQuwYoswEUGTb7gGp522yflbv/ST8nF4sFWGuLjQCt17Q/EubpGGSNKYn1tsTCPZxqHhHCfVURu7UA=="],
+    "playwright": ["playwright@1.66.1", "", { "dependencies": { "playwright-core": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw=="],
 
-    "playwright-core": ["playwright-core@1.64.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ=="],
+    "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
   }
 }

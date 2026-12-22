@@ -1,20 +1,20 @@
 # CI runners
 
-The first-party `site` and `deploy` jobs in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) run on the org Apple Silicon Mac minis:
+The `site` and `deploy` jobs in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) run on GitHub-hosted `ubuntu-24.04` runners (free on public repositories, with native GNU `tar` and fast Pages artifact uploads). The `security` job in `ci.yml` and the dedicated security workflows (`security-pr.yml`, `security-nightly.yml`, `security-weekly.yml`) run on the org Apple Silicon Mac minis:
 
 ```yaml
 runs-on: [self-hosted, macOS, ARM64]
 ```
 
-Jobs stay queued until a runner with all three labels is online. Workflows do not call `apt`, `sudo`, or `playwright install --with-deps` (that flag installs Linux packages). Shell used by CI is POSIX / BSD-portable and writes scratch files under `$RUNNER_TEMP` (exported as `TMPDIR` via `$GITHUB_ENV`).
+Scratch files are written under `$RUNNER_TEMP` (exported as `TMPDIR` via `$GITHUB_ENV`).
 
 ## Caching
 
-Use Bun's local on-disk package cache; do not enable remote Actions caches. CI installs from `bun.lock` with `bun install --frozen-lockfile`. `scripts/sync-hig.mjs` reads `bun.lock` to verify the reviewed registry releases.
+Do not enable remote `actions/cache` for `bun install` in production release builds (`ci.yml`). Bun's global install cache stores already-extracted package directories, so restoring a mutable remote cache skips re-verifying `bun.lock` SHA-512 tarball hashes. CI installs fresh from npm with `bun install --frozen-lockfile`, `actions/setup-node` sets `package-manager-cache: false`, `oven-sh/setup-bun` sets `no-cache: true`, and `scripts/sync-hig.mjs` verifies both the `bun.lock` integrity hashes and the SHA-256 digests of generated outputs against `docs/hig-release.json`.
 
 ## Pages deployment
 
-Pages now deploys from Actions on the minis. The `site` job runs `bun install --frozen-lockfile` and `bun run build` to generate package-owned tokens, fonts and the approved mark, then runs `bun run check` (including native anti-drift checks in `scripts/check.mjs`, with no cross-repo `bloxwap/hig` clone) and `bun run test:e2e` concurrently on the single checkout. On pushes to `main` and manual `workflow_dispatch` runs on `main`, it stages an allowlist-only publish directory under `$RUNNER_TEMP/site/` containing only `.nojekyll`, `index.html`, `404.html`, `styles.css`, `icon.svg`, `lockup.svg`, `robots.txt`, `sitemap.xml`, `llms.txt`, `og`, `assets`, `developers`, `privacy`, and `docs` (excluding internal `scripts/`, `tests/`, `package.json`, `bun.lock`, and config files), and uploads it as the Pages artifact. After `site` and the parallel `security` scan succeed, `deploy` publishes that artifact without rebuilding it. Pull requests never deploy.
+Pages deploys from GitHub Actions (`ubuntu-24.04`). The `site` job runs `bun install --frozen-lockfile` and `bun run build` to generate package-owned tokens, fonts, and the approved mark, then runs `bun run check` and `bunx playwright install --with-deps chromium` in parallel before executing `bun run test:e2e`. On pushes to `main` and manual `workflow_dispatch` runs on `main`, it stages an explicit allowlist-only publish directory under `$RUNNER_TEMP/site/` containing only `.nojekyll`, `index.html`, `404.html`, `styles.css`, `icon.svg`, `lockup.svg`, `robots.txt`, `sitemap.xml`, `llms.txt`, `og`, `assets`, `developers`, `privacy`, and `docs/hig-release.json` (excluding `docs/ci-runners.md`, `scripts/`, `tests/`, `package.json`, `bun.lock`, `SECURITY.md`, `README.md`, and config files), and uploads it as the Pages artifact. After `site` and the parallel `security` scan succeed, `deploy` publishes that artifact without rebuilding it. Pull requests never deploy.
 
 The repository's Pages source must be set to **GitHub Actions** under **Settings → Pages → Build and deployment → Source**, replacing **Deploy from a branch**. Alternatively, run:
 
@@ -22,52 +22,28 @@ The repository's Pages source must be set to **GitHub Actions** under **Settings
 gh api -X PUT repos/bloxwap/bloxwap.github.io/pages -f build_type=workflow
 ```
 
-Concurrency is scoped per job: `site` cancels superseded runs only for the same pull request (`ci-site-...`), while `deploy` serializes Pages publishes under `github-pages` without cancellation so back-to-back pushes to `main` do not stall `site` or `security`.
+Concurrency cancels superseded runs for the same pull request (`ci-<pr>`), while `deploy` serializes Pages publishes under `github-pages` without cancellation so back-to-back pushes to `main` do not drop deployments.
 
-## Prerequisites on each Mac mini
+## Prerequisites on each Mac mini (security workflows)
 
-Install these on the machine (or confirm they are already present). Do not rely on the workflow to `brew install` or elevate privileges.
+Security workflows (`security` in `ci.yml`, `security-pr.yml`, `security-nightly.yml`, and `security-weekly.yml`) run on `[self-hosted, macOS, ARM64]` runners via `bloxwap/.github`.
 
 | Tool | Why |
 | --- | --- |
-| GitHub Actions runner | Registered with the default labels `self-hosted`, `macOS`, and `ARM64` |
+| GitHub Actions runner | Registered with the labels `self-hosted`, `macOS`, and `ARM64` |
 | Xcode Command Line Tools | Provides `git` for `actions/checkout` |
-| `bash` and `/bin/sh` | Workflow `run:` steps (macOS ships both; bash 3.2 is enough) |
-| `rsync`, GNU `tar` (`gtar`) | Stages the allowlist-only publish directory and packages the Pages artifact on macOS |
-| `curl`, `tar`, `sed`, `shasum` | Stock macOS. Not invoked by this workflow today; keep them for BSD-portable scripts |
-| Outbound HTTPS | `github.com` (this repo), the npm registry, and Playwright's browser CDN |
+| `bash` and `/bin/sh` | Workflow `run:` steps |
+| Outbound HTTPS | `github.com` and scanner/advisory endpoints |
 
-Node.js 24 is **not** a machine prerequisite. `actions/setup-node` (`package-manager-cache: false`) downloads the `darwin-arm64` distribution into the runner tool cache.
-
-Bun 1.4.2 is installed by the SHA-pinned `oven-sh/setup-bun` action.
-
-### Playwright
-
-`bun run test:e2e` launches Chromium. Before invoking the Playwright CLI, the workflow checks whether `chromium.executablePath()` already exists on disk and only runs:
-
-```sh
-bunx playwright install chromium
-```
-
-when the browser binary is missing. Browsers reuse Playwright's default `~/Library/Caches/ms-playwright` directory, which persists between jobs on the minis, so warm runners skip the install check. There is no `--with-deps` and no `apt`/`sudo`.
-
-### Not required
-
-- Docker or container actions
-- GNU `sed` / GNU `grep` / `jq`
-- PulseAudio, `xvfb`, or other Linux desktop packages
-- Preinstalled `node_modules` (the `site` job runs `bun install --frozen-lockfile`; Bun's local package cache is enough — do not restore GitHub's remote `actions/cache`)
-
-## Operator notes
-
-- Give the runner enough free disk for `bun install --frozen-lockfile` and a Chromium download (no cross-repo `.hig` checkout is performed).
-- Headless Chromium on macOS does not need the Accessibility TCC prompt that headed browsers do.
-- Self-hosted jobs guard against fork pull requests (`github.event.pull_request.head.repo.full_name == github.repository`) so untrusted fork code never runs on the minis.
+Self-hosted security jobs guard against fork pull requests (`github.event.pull_request.head.repo.full_name == github.repository`, or `github.event_name != 'pull_request'` in `ci.yml`) so untrusted fork code never runs on the minis.
 
 ## Jobs
 
 | Workflow | Job | Runner |
 | --- | --- | --- |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `security` | self-hosted Mac mini |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `site` | self-hosted Mac mini |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `deploy` | self-hosted Mac mini |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `site` | GitHub-hosted `ubuntu-24.04` |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `deploy` | GitHub-hosted `ubuntu-24.04` |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `security` | self-hosted Mac mini (`[self-hosted, macOS, ARM64]`) |
+| [`.github/workflows/security-pr.yml`](../.github/workflows/security-pr.yml) | `gate` | self-hosted Mac mini (`[self-hosted, macOS, ARM64]`) |
+| [`.github/workflows/security-nightly.yml`](../.github/workflows/security-nightly.yml) | `scan` | self-hosted Mac mini (`[self-hosted, macOS, ARM64]`) |
+| [`.github/workflows/security-weekly.yml`](../.github/workflows/security-weekly.yml) | `semgrep` | self-hosted Mac mini (`[self-hosted, macOS, ARM64]`) |

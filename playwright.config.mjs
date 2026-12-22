@@ -1,8 +1,8 @@
 import {defineConfig, devices} from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 5260);
-// SITE_ROOT serves another checkout (for example the pre-HIG main) with the same tests.
-const root = process.env.SITE_ROOT ? ` --root ${JSON.stringify(process.env.SITE_ROOT)}` : '';
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new RangeError(`Invalid PORT: ${process.env.PORT}`);
+// SITE_ROOT is read directly by scripts/serve.mjs from the inherited environment (no shell interpolation).
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -11,5 +11,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {baseURL: `http://127.0.0.1:${port}`},
   projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
-  webServer: {command: `node scripts/serve.mjs --port ${port}${root}`, url: `http://127.0.0.1:${port}/`, reuseExistingServer: !process.env.CI},
+  webServer: {
+    command: `node scripts/serve.mjs --port ${port}`,
+    url: `http://127.0.0.1:${port}/`,
+    reuseExistingServer: !process.env.CI,
+  },
 });

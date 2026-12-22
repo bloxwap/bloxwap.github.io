@@ -1,9 +1,21 @@
 {
   "source": "https://github.com/bloxwap/hig",
-  "commit": "03aae60e4bfc54897fe04afbd0909aa146ec0633",
-  "version": "0.12.0",
-  "release": "https://github.com/bloxwap/hig/releases/tag/v0.12.0",
-  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.12.0.tgz",
-  "integrity": "sha512-3FN/w3/h7IJk6KuzeKpE2R4KcL6DHabfguvW7nRH7Gd1B1b196CwHHqiQF3l6bRbz8ou27zgDXlTZRfw/Y8imQ==",
-  "distribution": "npm registry; GitHub v0.12.0 tag"
+  "commit": "8e5095fc3f7fb818505ccb18127f38e306f55bd1",
+  "version": "0.17.0",
+  "release": "https://github.com/bloxwap/hig/releases/tag/v0.17.0",
+  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.17.0.tgz",
+  "integrity": "sha512-9kiHb5UaZ1rDp0I2h3Ab5N6BAOGEQh5E6lGBHR7g96sqTZ7qpOgstZEZ7oocumXN/rfK9IPjNs9GLyk5iRXuNw==",
+  "distribution": "npm registry; GitHub v0.17.0 tag",
+  "font": {
+    "package": "@bloxwap/font",
+    "version": "0.4.0",
+    "resolved": "https://registry.npmjs.org/@bloxwap/font/-/font-0.4.0.tgz",
+    "integrity": "sha512-TGA3vHftgoW0r1mzhUGxvUVY2kZnkvo0C+/1QHXPVaQk7UrhC1BttfycH9uwZCTt2tqz2zhVxxC9vsUrSl9pUg=="
+  },
+  "outputs": {
+    "assets/hig/tokens.css": "7fa7b6e0251f9adc7699b2aaa44b6524fab094a45ce78208c7cb158d37dd50c5",
+    "icon.svg": "a1f1cea3e2e6d7173b674d72225314cedb76ec1fd62b1fe5649d9e361bb4fea8",
+    "assets/font/BloxwapSans-Variable.woff2": "2b81e4d5d117f506c4dea75f31b65fa1772b6cbdf6c104dcffcdea4e487aad67",
+    "assets/font/BloxwapMono-Variable.woff2": "42a52351ceb031630842757255f1a908bfe542db975ed93da4a13998ab8a8228"
+  }
 }
