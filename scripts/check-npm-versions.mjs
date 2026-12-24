@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 
-export const PACKAGES = [
+const PACKAGES = [
   '@bloxwap/chart',
   '@bloxwap/hyperliquid',
   '@bloxwap/smart-rpc',
@@ -12,16 +12,16 @@ export const PACKAGES = [
   '@bloxwap/haptic',
 ];
 
-export const DEFAULT_HTML = new URL('../index.html', import.meta.url);
+const DEFAULT_HTML = new URL('../index.html', import.meta.url);
 
-export async function checkNpmVersions({htmlPath = DEFAULT_HTML, fetchImpl = globalThis.fetch, log = console.log} = {}) {
-  const html = readFileSync(htmlPath, 'utf8');
+async function checkNpmVersions() {
+  const html = readFileSync(DEFAULT_HTML, 'utf8');
   const structuredData = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (!structuredData) throw new Error('index.html has no JSON-LD project metadata');
   const {['@graph']: graph} = JSON.parse(structuredData[1]);
 
-  return Promise.all(PACKAGES.map(async name => {
-    const response = await fetchImpl(`https://registry.npmjs.org/${encodeURIComponent(name)}/latest`, {
+  await Promise.all(PACKAGES.map(async name => {
+    const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}/latest`, {
       headers: {Accept: 'application/json'},
       signal: AbortSignal.timeout(30_000),
     });
@@ -32,13 +32,8 @@ export async function checkNpmVersions({htmlPath = DEFAULT_HTML, fetchImpl = glo
     if (project.softwareVersion !== version) {
       throw new Error(`${name}: index.html says ${project.softwareVersion}, npm latest is ${version}`);
     }
-    log(`${name}: ${version}`);
-    return {name, version};
+    console.log(`${name}: ${version}`);
   }));
 }
 
-export async function main() {
-  return checkNpmVersions();
-}
-
-if (import.meta.main) await main();
+if (import.meta.main) await checkNpmVersions();

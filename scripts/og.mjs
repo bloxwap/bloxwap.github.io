@@ -5,9 +5,9 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {serve} from './serve.mjs';
 
-export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export function parseArgs(argv = process.argv.slice(2)) {
+function parseArgs(argv = process.argv.slice(2)) {
   const arg = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   return {
     root: arg('--root') ? resolve(arg('--root')) : DEFAULT_ROOT,
@@ -15,9 +15,9 @@ export function parseArgs(argv = process.argv.slice(2)) {
   };
 }
 
-export async function renderOg({root = DEFAULT_ROOT, port = 5263, serveFn = serve, launch = () => chromium.launch(), log = console.log} = {}) {
-  const server = await serveFn({root, port});
-  const browser = await launch();
+async function renderOg({root = DEFAULT_ROOT, port = 5263} = {}) {
+  const server = await serve({root, port});
+  const browser = await chromium.launch();
   const outputPath = join(root, 'og/home.png');
   try {
     const page = await browser.newPage({viewport: {width: 1200, height: 630}, deviceScaleFactor: 1});
@@ -27,7 +27,7 @@ export async function renderOg({root = DEFAULT_ROOT, port = 5263, serveFn = serv
     const loaded = await page.evaluate(() => document.fonts.check('600 96px "Bloxwap Sans"') && document.fonts.check('600 24px "Bloxwap Mono"'));
     if (!loaded) throw Error('Bloxwap Sans/Mono did not load');
     await page.screenshot({path: outputPath, clip: {x: 0, y: 0, width: 1200, height: 630}});
-    log('og: wrote og/home.png (1200x630)');
+    console.log('og: wrote og/home.png (1200x630)');
     return outputPath;
   } finally {
     await browser.close();
@@ -35,8 +35,4 @@ export async function renderOg({root = DEFAULT_ROOT, port = 5263, serveFn = serv
   }
 }
 
-export async function main(argv = process.argv.slice(2)) {
-  return renderOg(parseArgs(argv));
-}
-
-if (import.meta.main) await main();
+if (import.meta.main) await renderOg(parseArgs());

@@ -45,8 +45,7 @@ main { flex: 1; padding: var(--hig-space-section) var(--hig-space-xxl); }
 h1 { margin: 0 0 var(--hig-space-xl); font: var(--hig-type-display); letter-spacing: -0.02em; }
 h2 { margin: var(--hig-space-section) 0 var(--hig-space-md); font: var(--hig-type-title); letter-spacing: -0.01em; }
 h3 { margin: var(--hig-space-xxl) 0 var(--hig-space-sm); font: var(--hig-type-title-weight) var(--hig-type-body-size)/var(--hig-type-body-line-height) var(--hig-font-sans); }
-p, li { color: var(--hig-muted); }
-strong { color: var(--hig-text); }
+p { color: var(--hig-muted); }
 main > p { max-width: 48em; }
 .lede { max-width: 40em; color: var(--hig-text); font-size: var(--hig-type-title-size); line-height: var(--hig-type-title-line-height); }
 code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size); color: var(--hig-text); }
@@ -71,7 +70,7 @@ code { font-family: var(--hig-font-mono); font-size: var(--hig-type-label-size);
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--hig-space-md); margin-top: var(--hig-space-lg); }
 .card { display: block; padding: var(--hig-space-xl); border-radius: var(--hig-radius-xl); background: var(--hig-surface); text-decoration: none; }
-.cards .card { transition-property: background-color, transform; }
+.cards .card { transition-property: background-color; }
 .card h2, .card h3 { margin: 0 0 var(--hig-space-sm); color: var(--hig-text); }
 .card p { margin: 0; font-size: var(--hig-type-label-size); line-height: var(--hig-type-label-line-height); }
 
@@ -310,7 +309,7 @@ footer { padding: var(--hig-space-section) var(--hig-space-xxl) var(--hig-space-
   .nav-links a:not([aria-current="page"]):hover { color: var(--hig-text); }
   .cta:hover { color: var(--hig-onAction); opacity: 0.9; }
   .cards .card:hover { background: var(--hig-nested); }
-  .cards .card:hover h2, .cards .card:hover h3 { color: var(--hig-action); }
+  .cards .card:hover h3 { color: var(--hig-action); }
   .footer-col a:hover { color: var(--hig-action); opacity: 1; }
   .footer-legal a:hover, .not-found-links a:hover { color: var(--hig-text); }
 }
@@ -318,6 +317,5 @@ footer { padding: var(--hig-space-section) var(--hig-space-xxl) var(--hig-space-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .project-link:hover .art::after,
-  .cards .card:active,
   .cta:active { transform: none; }
 }

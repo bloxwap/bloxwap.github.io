@@ -110,7 +110,7 @@ export function parseArgs(argv = process.argv.slice(2), env = process.env) {
   };
 }
 
-export async function main(argv = process.argv.slice(2), env = process.env) {
+async function main(argv = process.argv.slice(2), env = process.env) {
   const server = await serve(parseArgs(argv, env));
   const close = () => server.close();
   process.once('SIGTERM', close);

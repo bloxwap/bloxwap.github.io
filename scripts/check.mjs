@@ -10,19 +10,19 @@ import {existsSync, readdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const SDK_SITES = ['/chart/', '/hyperliquid/', '/smart-rpc/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
-export const PROJECT_SITES = [...SDK_SITES, '/screensaver/'];
-export const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
-export const STYLESHEETS = ['/assets/font/bloxwap-font.css', '/assets/hig/tokens.css', '/styles.css'];
-export const FONT_PRELOADS = [
+const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SDK_SITES = ['/chart/', '/hyperliquid/', '/smart-rpc/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
+const PROJECT_SITES = [...SDK_SITES, '/screensaver/'];
+const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
+const STYLESHEETS = ['/assets/font/bloxwap-font.css', '/assets/hig/tokens.css', '/styles.css'];
+const FONT_PRELOADS = [
   ['Bloxwap Sans', '<link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />'],
   ['Bloxwap Mono', '<link rel="preload" href="/assets/font/BloxwapMono-Variable.woff2" as="font" type="font/woff2" crossorigin />'],
 ];
 // Supplied lockup artwork, verbatim from bloxwap/font apps/docs/public/logos/bloxwap-lockup.svg at
 // 40f2d08998e61362ed7f5198f6d51b5f3987e572 (the Font docs source HIG copies its approved mark from).
 // HIG ships only the mark (@bloxwap/hig/tokens/mark.svg, copied to /icon.svg by sync-hig).
-export const LOCKUP_SHA256 = '7073de7703f5d5e02cd9903927d855733419ec5f661493e1d6f59a043c3890c3';
+const LOCKUP_SHA256 = '7073de7703f5d5e02cd9903927d855733419ec5f661493e1d6f59a043c3890c3';
 
 const SKIP_DIRS = new Set(['node_modules', 'scripts', 'tests', 'test-results', 'playwright-report']);
 const LITERAL = /(?<![\w-])-?\d*\.?\d+(?:px|rem|em|ch|pt|ms|s|%)?(?![\w-])/; // a bare number or length
@@ -106,7 +106,7 @@ export function checkStyles(cssSource, tokensSource) {
 }
 
 /** Validates all public HTML pages for stylesheets, font preloads, marks, OG cards, and links. */
-export function checkPages(root, pages) {
+function checkPages(root, pages) {
   const errors = [];
   const read = path => readFileSync(join(root, path), 'utf8');
   const existsCache = new Map();
