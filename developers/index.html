@@ -45,7 +45,7 @@
     <p class="lede">Quickstart guides, documentation, API reference, and sandboxes for Bloxwap's open-source developer tools, published under the MIT, ISC, and SIL Open Font licenses.</p>
 
     <h2>Chart SDK</h2>
-    <p><code>@bloxwap/chart</code> is a zero-dependency TypeScript library for interactive financial charts that runs in browsers, workers, server rendering, and tests. Install it with <code>bun add @bloxwap/chart</code>; 0.5.0 is an early developer preview, so expect breaking changes before 1.0.</p>
+    <p><code>@bloxwap/chart</code> is a zero-dependency TypeScript library for interactive financial charts that runs in browsers, workers, server rendering, and tests. Install it with <code>bun add @bloxwap/chart</code>; 0.5.2 is an early developer preview, so expect breaking changes before 1.0.</p>
     <div class="cards">
       <a class="card" href="/chart/docs/getting-started/"><h3>Quickstart</h3><p>Install the package and render your first candlestick chart in a few minutes.</p></a>
       <a class="card" href="/chart/docs/"><h3>Documentation</h3><p>Guides for data, series, indicators, drawings, the toolbar, React, and performance.</p></a>
@@ -54,7 +54,7 @@
     </div>
 
     <h2>Hyperliquid SDK</h2>
-    <p><code>@bloxwap/hyperliquid</code> is a fast, fully typed TypeScript client for the Hyperliquid exchange API. Install it with <code>bun add @bloxwap/hyperliquid</code>.</p>
+    <p><code>@bloxwap/hyperliquid</code> (TypeScript/JavaScript on npm) and <code>bloxwap-hyperliquid</code> (Rust on crates.io) are fast, fully typed clients for the Hyperliquid exchange API. Install the TypeScript SDK with <code>bun add @bloxwap/hyperliquid</code> or add the Rust crate with <code>cargo add bloxwap-hyperliquid</code>.</p>
     <div class="cards">
       <a class="card" href="/hyperliquid/docs/"><h3>Quickstart</h3><p>Install the package and read your first market data.</p></a>
       <a class="card" href="/hyperliquid/docs/clients/"><h3>Clients</h3><p>Info, Exchange, Subscription, and Explorer clients for the Hyperliquid API.</p></a>
@@ -63,11 +63,11 @@
     </div>
 
     <h2>Smart RPC</h2>
-    <p><code>@bloxwap/smart-rpc</code> is an adaptive multi-chain JSON-RPC router for TypeScript with subpath transports across 22 EVM, Solana, and Tron chains so bundles only ship the chains you import. Install it with <code>bun add @bloxwap/smart-rpc</code>.</p>
+    <p><code>@bloxwap/smart-rpc</code> is an adaptive multi-chain JSON-RPC router for TypeScript with subpath transports across 57 EVM, Solana (SVM), Tron, Bitcoin, TON, and XRPL chains so bundles only ship the chains you import. Install it with <code>bun add @bloxwap/smart-rpc</code>.</p>
     <div class="cards">
-      <a class="card" href="/smart-rpc/docs/quick-start/"><h3>Quickstart</h3><p>Install the package and route EVM, Solana, and Tron JSON-RPC calls through one client.</p></a>
+      <a class="card" href="/smart-rpc/docs/quick-start/"><h3>Quickstart</h3><p>Install the package and route EVM, Solana, Tron, Bitcoin, TON, and XRPL JSON-RPC calls through one client.</p></a>
       <a class="card" href="/smart-rpc/docs/"><h3>Documentation</h3><p>Architecture, failover strategy, configuration, public registries, and migration guides.</p></a>
-      <a class="card" href="/smart-rpc/docs/transports/"><h3>Transports</h3><p>Subpath transports for 22 EVM, Solana, and Tron chains with latency-aware routing.</p></a>
+      <a class="card" href="/smart-rpc/docs/transports/"><h3>Transports</h3><p>Subpath transports for 57 EVM, Solana (SVM), Tron, Bitcoin, TON, and XRPL chains with latency-aware routing.</p></a>
       <a class="card" href="/smart-rpc/docs/benchmarks/"><h3>Benchmarks</h3><p>Router throughput, failover latency, and transport comparison benchmarks.</p></a>
     </div>
 
@@ -138,7 +138,7 @@
     <p>None of these projects needs a Bloxwap account, API key, or usage fee. The Chart SDK runs entirely in your application — install it from npm and ship it with your app. The Hyperliquid SDK talks directly to Hyperliquid's public API from your own code, and trading signs with your own wallet, never a Bloxwap account. Agent CLI signs with a dedicated local EOA agent key that you keep outside the CLI; it ships no shared credentials or hosted signer, and paper trading needs no credentials at all. Smart RPC defaults to keyless public RPC providers, and you can add your own provider URLs. SFX renders sounds locally with Web Audio on web or baked PCM on native, Haptic and Screensaver run directly on the device, and HIG, Icons, and Bloxwap Font are packages and files you ship yourself.</p>
 
     <h2>For AI agents</h2>
-    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/smart-rpc/llms.txt">/smart-rpc/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/icons/llms.txt">/icons/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, <a href="/haptic/llms.txt">/haptic/llms.txt</a>, <a href="/font/llms.txt">/font/llms.txt</a>, and <a href="/screensaver/llms.txt">/screensaver/llms.txt</a>. Every page is listed in the <a href="/sitemap.xml">sitemap</a>.</p>
+    <p>Machine-readable summaries of when and how to use each project are at <a href="/llms.txt">/llms.txt</a>, <a href="/chart/llms.txt">/chart/llms.txt</a>, <a href="/hyperliquid/llms.txt">/hyperliquid/llms.txt</a>, <a href="/smart-rpc/llms.txt">/smart-rpc/llms.txt</a>, <a href="/agent-cli/llms.txt">/agent-cli/llms.txt</a>, <a href="/hig/llms.txt">/hig/llms.txt</a>, <a href="/icons/llms.txt">/icons/llms.txt</a>, <a href="/sfx/llms.txt">/sfx/llms.txt</a>, <a href="/haptic/llms.txt">/haptic/llms.txt</a>, <a href="/font/llms.txt">/font/llms.txt</a>, and <a href="/screensaver/llms.txt">/screensaver/llms.txt</a>. Root pages are listed in <a href="/sitemap.xml">/sitemap.xml</a>, and each project publishes its own <code>/&lt;project&gt;/sitemap.xml</code> (all listed in <a href="/robots.txt">/robots.txt</a>).</p>
 
     <h2>Support</h2>
     <p>Report bugs and ask questions in GitHub issues for the <a href="https://github.com/bloxwap/chart/issues">Chart SDK</a>, <a href="https://github.com/bloxwap/hyperliquid/issues">Hyperliquid SDK</a>, <a href="https://github.com/bloxwap/smart-rpc/issues">Smart RPC</a>, <a href="https://github.com/bloxwap/agent-cli/issues">Agent CLI</a>, <a href="https://github.com/bloxwap/hig/issues">HIG</a>, <a href="https://github.com/bloxwap/icons/issues">Icons</a>, <a href="https://github.com/bloxwap/sfx/issues">SFX</a>, <a href="https://github.com/bloxwap/haptic/issues">Haptic</a>, <a href="https://github.com/bloxwap/font/issues">Font</a>, or <a href="https://github.com/bloxwap/screensaver/issues">Screensaver</a>, or email <a href="mailto:support@bloxwap.com">support@bloxwap.com</a>.</p>

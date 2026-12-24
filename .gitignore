@@ -3,7 +3,7 @@ node_modules/
 test-results/
 playwright-report/
 
-# Generated from locked npm packages by npm run build.
+# Generated from locked npm packages by bun run build.
 /assets/hig/
 /assets/font/
 /assets/provenance.json

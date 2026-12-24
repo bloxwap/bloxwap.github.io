@@ -4,7 +4,7 @@
 //   - every page loads the font, token and site stylesheets in that order, preloads Bloxwap Sans
 //     and Mono, uses the approved mark and lockup, has a complete OG card, and links only to files
 //     that exist (or to the SDK sites).
-//   - the brand lockup is the supplied artwork, byte for byte.
+//   - the brand lockup matches the pinned SHA-256 hash of the supplied artwork.
 import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, join, resolve, sep} from 'node:path';

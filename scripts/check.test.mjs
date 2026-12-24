@@ -23,7 +23,7 @@ before(() => {
   mkdirSync(join(sharedFixtureDir, 'og'));
   cpSync(join(root, 'og/home.png'), join(sharedFixtureDir, 'og/home.png'));
   for (const path of ['developers', 'privacy']) cpSync(join(root, path), join(sharedFixtureDir, path), {recursive: true});
-  for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(sharedFixtureDir, path));
+  for (const path of ['index.html', '404.html', 'styles.css', 'lockup.svg', 'icon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt']) cpSync(join(root, path), join(sharedFixtureDir, path));
 });
 
 after(() => {

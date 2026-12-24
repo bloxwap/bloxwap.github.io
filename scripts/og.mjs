@@ -1,5 +1,5 @@
 // Renders og/home.png (1200x630) from scripts/og-card.html with the site's HIG roles and fonts.
-//   npm run og [-- --port 5263]
+//   bun run og [-- --port 5263] [-- --root <dir>]
 import {spawnSync} from 'node:child_process';
 import {existsSync, renameSync, rmSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
