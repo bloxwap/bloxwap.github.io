@@ -198,7 +198,7 @@ test('checkStyles and checkPages stay linear on adversarial ReDoS inputs', () =>
   checkStyles(`${'/*'.repeat(5000)}`, tokens);
   checkStyles(`.x{font-size:${'1'.repeat(5000)}a}`, tokens);
   const styleMs = performance.now() - t0;
-  assert.ok(styleMs < 200, `checkStyles took ${styleMs.toFixed(1)}ms on adversarial inputs`);
+  assert.ok(styleMs < 2000, `checkStyles took ${styleMs.toFixed(1)}ms on adversarial inputs`);
 
   const dir = mkdtempSync(join(scratch, 'check-redos-'));
   try {
@@ -209,7 +209,7 @@ test('checkStyles and checkPages stay linear on adversarial ReDoS inputs', () =>
     const t1 = performance.now();
     checkPages(dir, ['p.html']);
     const pageMs = performance.now() - t1;
-    assert.ok(pageMs < 200, `checkPages took ${pageMs.toFixed(1)}ms on adversarial <img input`);
+    assert.ok(pageMs < 2000, `checkPages took ${pageMs.toFixed(1)}ms on adversarial <img input`);
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }

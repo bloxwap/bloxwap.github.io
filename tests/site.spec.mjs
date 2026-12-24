@@ -67,13 +67,9 @@ for (const [path, status] of PAGES) {
       await page.keyboard.press('Tab');
       await expect(skip).toBeFocused();
       await skip.hover();
-      const skipStyle = await skip.evaluate(el => {
-        const s = getComputedStyle(el);
-        return {color: s.color, decoration: s.textDecorationLine, zIndex: Number(s.zIndex)};
-      });
-      expect(skipStyle.color).toBe(await role(page, '--hig-onAction'));
-      expect(skipStyle.decoration).toBe('none');
-      expect(skipStyle.zIndex).toBeGreaterThanOrEqual(100);
+      await expect(skip).toHaveCSS('color', await role(page, '--hig-onAction'));
+      await expect(skip).toHaveCSS('text-decoration-line', 'none');
+      expect(Number(await skip.evaluate(el => getComputedStyle(el).zIndex))).toBeGreaterThanOrEqual(100);
       await page.keyboard.press('Enter');
       await expect(main).toBeFocused();
     });
@@ -94,16 +90,36 @@ for (const [path, status] of PAGES) {
       await open(page, path, status);
       const focus = await role(page, '--hig-focus');
       const count = await page.evaluate(() => {
-        window.__links = [...document.querySelectorAll('a[href], input:checked')];
-        return window.__links.length;
+        const links = [...document.querySelectorAll('a[href], input:checked')];
+        const rings = [];
+        const onFocusIn = () => {
+          const el = document.activeElement;
+          const style = getComputedStyle(el.closest('label') ?? el);
+          const box = el.getBoundingClientRect();
+          rings.push({
+            index: links.indexOf(el),
+            tag: el.tagName,
+            href: el.getAttribute('href'),
+            text: el.textContent.trim(),
+            style: style.outlineStyle,
+            width: parseFloat(style.outlineWidth),
+            color: style.outlineColor,
+            w: box.width,
+            h: box.height,
+          });
+        };
+        document.addEventListener('focusin', onFocusIn);
+        window.__collectFocusRings = () => {
+          document.removeEventListener('focusin', onFocusIn);
+          return rings;
+        };
+        return links.length;
       });
       expect(count).toBeGreaterThan(5);
-      for (let i = 0; i < count; i++) {
-        await page.keyboard.press('Tab');
-        const ring = await page.evaluate(() => {
-          const el = document.activeElement, style = getComputedStyle(el.closest('label') ?? el), box = el.getBoundingClientRect();
-          return {index: window.__links.indexOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent.trim(), style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, w: box.width, h: box.height};
-        });
+      for (let i = 0; i < count; i++) await page.keyboard.press('Tab');
+      const rings = await page.evaluate(() => window.__collectFocusRings());
+      expect(rings).toHaveLength(count);
+      for (const [i, ring] of rings.entries()) {
         expect(['A', 'INPUT'], `Tab ${i + 1}`).toContain(ring.tag);
         expect(ring.style, `${ring.href} outline`).toBe('solid');
         expect(ring.width).toBeGreaterThanOrEqual(2);
@@ -167,7 +183,7 @@ test('selected categories remain legible under the pointer', async ({page}) => {
   await page.goto('/');
   const selected = page.locator('.categories label:has(:checked)');
   await selected.hover();
-  expect(await selected.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-background'));
+  await expect(selected).toHaveCSS('color', await role(page, '--hig-background'));
 });
 
 test('the hub and each project load their own glass artwork', async ({page}) => {
@@ -229,7 +245,7 @@ test('developer portal covers every SDK and avoids duplicate card links', async 
   expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
   const activeNav = page.locator('.nav-links a[aria-current="page"]');
   await activeNav.hover();
-  expect(await activeNav.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-action'));
+  await expect(activeNav).toHaveCSS('color', await role(page, '--hig-action'));
 });
 
 test('footer grid keeps balanced rows across desktop and tablet widths', async ({page}) => {

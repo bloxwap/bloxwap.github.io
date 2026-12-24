@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
+import {chmodSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import {tmpdir} from 'node:os';
@@ -83,9 +83,11 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     assert.equal(notModified.body, undefined);
 
     // Cache invalidation when file changes on disk
-    writeFileSync(join(dir, 'index.html'), '<h1>Home Updated</h1>');
-    const later = new Date(Date.now() + 5000);
-    utimesSync(join(dir, 'index.html'), later, later);
+    const indexPath = join(dir, 'index.html');
+    const prevMtimeMs = statSync(indexPath).mtimeMs;
+    writeFileSync(indexPath, '<h1>Home Updated</h1>');
+    const later = new Date(prevMtimeMs + 5000);
+    utimesSync(indexPath, later, later);
     const updated = await request(handler, {url: '/'});
     assert.equal(updated.status, 200);
     assert.equal(updated.body.toString('utf8'), '<h1>Home Updated</h1>');
@@ -240,8 +242,11 @@ test('createHandler uses default options', async () => {
 
 test('serve binds on ephemeral port and closes cleanly', async () => {
   const server = await serve({root, port: 0});
-  assert.ok(server.address().port > 0);
-  await new Promise(done => server.close(done));
+  try {
+    assert.ok(server.address().port > 0);
+  } finally {
+    await new Promise(done => server.close(done));
+  }
 });
 
 test('serve rejects cleanly on EADDRINUSE and invalid ports instead of crashing', async () => {
@@ -302,7 +307,7 @@ test('live HTTP server survives unreadable files (EACCES) and unexpected handler
     server = await serve({root: dir, port: 0, cache: false});
     const port = server.address().port;
     const get = path => new Promise((resolveDone, rejectDone) => {
-      http.get({host: '127.0.0.1', port, path, headers: {host: `127.0.0.1:${port}`}}, res => {
+      http.get({host: '127.0.0.1', port, path, agent: false, headers: {host: `127.0.0.1:${port}`}}, res => {
         let body = '';
         res.on('data', chunk => { body += chunk.toString('utf8'); });
         res.on('end', () => resolveDone({status: res.statusCode, body}));
@@ -344,21 +349,66 @@ test('live HTTP server survives unreadable files (EACCES) and unexpected handler
   }
 });
 
-test('CLI entrypoint starts server, logs URL, and exits cleanly on SIGTERM', async () => {
+test('CLI entrypoint starts server, logs URL, and exits cleanly on SIGTERM', async t => {
   const child = spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--port', '0'], {cwd: root, stdio: ['ignore', 'pipe', 'pipe']});
+  t.after(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  });
+
   let stdout = '';
   let stderr = '';
-  const started = new Promise((resolveDone, rejectDone) => {
-    child.stdout.on('data', chunk => {
-      stdout += chunk.toString('utf8');
-      if (stdout.includes('http://localhost:')) resolveDone();
-    });
-    child.stderr.on('data', chunk => { stderr += chunk.toString('utf8'); });
-    child.on('error', rejectDone);
+  child.stderr.on('data', chunk => { stderr += chunk.toString('utf8'); });
+
+  const closed = new Promise((resolveDone, rejectDone) => {
+    child.once('error', rejectDone);
+    child.once('close', (code, signal) => resolveDone({code, signal}));
   });
+
+  const started = new Promise((resolveDone, rejectDone) => {
+    const timeout = setTimeout(() => {
+      rejectDone(new Error(`serve.mjs did not log listening URL within 10s (stdout=${JSON.stringify(stdout)}, stderr=${JSON.stringify(stderr)})`));
+    }, 10_000);
+    timeout.unref();
+
+    const cleanup = () => {
+      clearTimeout(timeout);
+      child.stdout.off('data', onStdout);
+    };
+
+    const onStdout = chunk => {
+      stdout += chunk.toString('utf8');
+      if (/^http:\/\/localhost:\d+\r?\n/.test(stdout)) {
+        cleanup();
+        resolveDone();
+      }
+    };
+
+    child.stdout.on('data', onStdout);
+    closed.then(
+      ({code, signal}) => {
+        cleanup();
+        rejectDone(new Error(`serve.mjs exited before logging URL (code=${code}, signal=${signal}, stdout=${JSON.stringify(stdout)}, stderr=${JSON.stringify(stderr)})`));
+      },
+      err => {
+        cleanup();
+        rejectDone(err);
+      },
+    );
+  });
+
   await started;
   child.kill('SIGTERM');
-  const code = await new Promise(resolveDone => child.on('close', resolveDone));
-  assert.equal(code, 0, stderr);
-  assert.match(stdout, /^http:\/\/localhost:\d+\n$/);
+  const shutdownTimeout = setTimeout(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }, 10_000);
+  shutdownTimeout.unref();
+  let exit;
+  try {
+    exit = await closed;
+  } finally {
+    clearTimeout(shutdownTimeout);
+  }
+  assert.equal(exit.code, 0, stderr);
+  assert.equal(exit.signal, null, stderr);
+  assert.match(stdout, /^http:\/\/localhost:\d+\r?\n$/);
 });

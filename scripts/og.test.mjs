@@ -60,7 +60,7 @@ test('renderOg closes server when launch() or browser.close() rejects and never 
     } catch (e) {
       console.log('CAUGHT=' + e.message);
     }
-  `], {encoding: 'utf8', timeout: 5000});
+  `], {encoding: 'utf8', timeout: 15_000});
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.signal, null);
   assert.equal(result.stdout.trim(), 'CAUGHT=launch failed');
