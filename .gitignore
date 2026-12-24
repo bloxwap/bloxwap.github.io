@@ -2,7 +2,6 @@ node_modules/
 .DS_Store
 test-results/
 playwright-report/
-.hig/
 
 # Generated from locked npm packages by npm run build.
 /assets/hig/

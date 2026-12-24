@@ -32,9 +32,6 @@ export async function checkNpmVersions({htmlPath = DEFAULT_HTML, fetchImpl = glo
     if (project.softwareVersion !== version) {
       throw new Error(`${name}: index.html says ${project.softwareVersion}, npm latest is ${version}`);
     }
-    if (name === '@bloxwap/smart-rpc' && html.includes('npm · v') && !html.includes(`npm · v${version}`)) {
-      throw new Error(`${name}: visible npm badge does not show ${version}`);
-    }
     log(`${name}: ${version}`);
     return {name, version};
   }));

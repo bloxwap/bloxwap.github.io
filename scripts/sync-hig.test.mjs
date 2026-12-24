@@ -1,11 +1,23 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
 
 const scratch = process.env.RUNNER_TEMP || tmpdir();
+const sha256 = value => createHash('sha256').update(value).digest('hex');
+const FIXTURE_TOKENS = ':root{--hig-text:white;}\n';
+const FIXTURE_MARK = '<svg/>';
+const FIXTURE_SANS = 'sans-bytes';
+const FIXTURE_MONO = 'mono-bytes';
+const DEFAULT_OUTPUTS = {
+  'assets/hig/tokens.css': sha256(FIXTURE_TOKENS),
+  'icon.svg': sha256(FIXTURE_MARK),
+  'assets/font/BloxwapSans-Variable.woff2': sha256(FIXTURE_SANS),
+  'assets/font/BloxwapMono-Variable.woff2': sha256(FIXTURE_MONO),
+};
 
 function makeSyncFixture(overrides = {}) {
   const dir = mkdtempSync(join(scratch, 'sync-hig-'));
@@ -21,15 +33,22 @@ function makeSyncFixture(overrides = {}) {
   mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans'), {recursive: true});
   mkdirSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono'), {recursive: true});
 
-  writeFileSync(join(dir, 'docs/hig-release.json'), JSON.stringify({
+  const release = {
     source: 'https://github.com/bloxwap/hig',
     commit: 'abc123',
     version: higVersion,
     resolved: overrides.releaseResolved ?? higResolved,
     integrity: higIntegrity,
-    ...(overrides.releaseFont ? {font: overrides.releaseFont} : {}),
-    ...(overrides.releaseOutputs ? {outputs: overrides.releaseOutputs} : {}),
-  }));
+  };
+  const releaseFont = 'releaseFont' in overrides ? overrides.releaseFont : {integrity: fontIntegrity};
+  if (releaseFont !== undefined) release.font = releaseFont;
+  const releaseOutputs = 'releaseOutputs' in overrides
+    ? overrides.releaseOutputs
+    : overrides.patchOutputs
+      ? {...DEFAULT_OUTPUTS, ...overrides.patchOutputs}
+      : DEFAULT_OUTPUTS;
+  if (releaseOutputs !== undefined) release.outputs = releaseOutputs;
+  writeFileSync(join(dir, 'docs/hig-release.json'), JSON.stringify(release));
 
   writeFileSync(join(dir, 'package.json'), JSON.stringify(overrides.packageJson ?? {
     name: 'fixture',
@@ -56,8 +75,8 @@ function makeSyncFixture(overrides = {}) {
         },
       }),
     }));
-    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/tokens.css'), ':root{--hig-text:white;}\n');
-    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/mark.svg'), '<svg/>');
+    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/tokens.css'), FIXTURE_TOKENS);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/hig/tokens/mark.svg'), FIXTURE_MARK);
   }
 
   if (!overrides.skipInstallFont) {
@@ -65,8 +84,8 @@ function makeSyncFixture(overrides = {}) {
       name: '@bloxwap/font',
       version: overrides.installedFontVersion ?? FONT_VERSION,
     }));
-    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.woff2'), 'sans-bytes');
-    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.woff2'), 'mono-bytes');
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.woff2'), FIXTURE_SANS);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.woff2'), FIXTURE_MONO);
     writeFileSync(
       join(dir, 'node_modules/@bloxwap/font/css/sans-full.css'),
       overrides.sansCss ?? '@font-face { font-family: "Bloxwap Sans"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2") format("woff2"); font-style: normal; }\n',
@@ -156,6 +175,8 @@ test('syncHig validates every error condition', () => {
     ['missing @bloxwap/font in bun.lock', {lockPackages: {'@bloxwap/hig': ['@bloxwap/hig@0.2.0', '', {}, 'sha512-higtest==']}}, /must pin @bloxwap\/font/],
     ['wrong @bloxwap/font URL', {fontResolved: 'https://example.com/font.tgz'}, /must pin @bloxwap\/font/],
     ['missing @bloxwap/font integrity', {lockFontIntegrity: ''}, /must pin @bloxwap\/font/],
+    ['missing @bloxwap/font release pin', {releaseFont: undefined}, /must pin @bloxwap\/font integrity/],
+    ['missing @bloxwap/font integrity in release pin', {releaseFont: {}}, /must pin @bloxwap\/font integrity/],
     ['mismatched @bloxwap/font integrity against release pin', {releaseFont: {integrity: 'sha512-expected=='}}, /integrity for @bloxwap\/font differs/],
     ['missing node_modules/@bloxwap/hig', {skipInstallHig: true}, /@bloxwap\/hig is not installed/],
     ['wrong installed @bloxwap/hig version', {installedHigVersion: '0.1.9'}, /@bloxwap\/hig 0\.1\.9 is installed; expected 0\.2\.0/],
@@ -164,7 +185,12 @@ test('syncHig validates every error condition', () => {
     ['path traversal export target on @bloxwap/hig', {higExports: {'./tokens/css': './../outside.css', './tokens/mark.svg': './tokens/mark.svg'}}, /escapes package directory/],
     ['missing @font-face rule', {sansCss: '/* empty */'}, /has no normal Bloxwap Sans rule/],
     ['wrong font-family in @font-face rule', {sansCss: '@font-face { font-family: "Other"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
-    ['tampered output digest against release pin', {releaseOutputs: {'icon.svg': '0'.repeat(64)}}, /generated asset icon\.svg SHA-256 differs/],
+    ['missing release outputs object', {releaseOutputs: undefined}, /must pin generated asset SHA-256 digests/],
+    ['non-object release outputs', {releaseOutputs: []}, /must pin generated asset SHA-256 digests/],
+    ['missing required output digest pin', {releaseOutputs: {'assets/hig/tokens.css': DEFAULT_OUTPUTS['assets/hig/tokens.css']}}, /missing SHA-256 digest for icon\.svg/],
+    ['empty output digest pin', {patchOutputs: {'icon.svg': ''}}, /missing SHA-256 digest for icon\.svg/],
+    ['tampered output digest against release pin', {patchOutputs: {'icon.svg': '0'.repeat(64)}}, /generated asset icon\.svg SHA-256 differs/],
+    ['unexpected output key in release outputs', {patchOutputs: {'unknown.txt': '0'.repeat(64)}}, /generated asset unknown\.txt SHA-256 differs/],
   ];
 
   for (const [label, overrides, pattern] of cases) {

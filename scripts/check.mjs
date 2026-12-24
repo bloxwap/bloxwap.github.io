@@ -24,7 +24,7 @@ export const FONT_PRELOADS = [
 // HIG ships only the mark (@bloxwap/hig/tokens/mark.svg, copied to /icon.svg by sync-hig).
 export const LOCKUP_SHA256 = '7073de7703f5d5e02cd9903927d855733419ec5f661493e1d6f59a043c3890c3';
 
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'tests', 'evidence', 'test-results', 'playwright-report']);
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'tests', 'test-results', 'playwright-report']);
 const LITERAL = /(?<![\w-])-?\d*\.?\d+(?:px|rem|em|ch|pt|ms|s|%)?(?![\w-])/; // a bare number or length
 const role = value => value.replace(/var\(--hig-[\w-]+\)/g, '');
 // CSS Color 4 named and system colours, plus the deprecated system colours except `background` (a property name that

@@ -77,7 +77,8 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
   if (tokensLock.integrity !== release.integrity) throw new Error('bun.lock integrity for @bloxwap/hig differs from the reviewed registry release');
   const fontLock = bunPackage(bunLock, '@bloxwap/font');
   if (fontLock?.version !== FONT_VERSION || fontLock.resolved !== `https://registry.npmjs.org/@bloxwap/font/-/font-${FONT_VERSION}.tgz` || !fontLock.integrity) throw new Error(`bun.lock must pin @bloxwap/font ${FONT_VERSION} from the npm registry`);
-  if (release.font?.integrity && fontLock.integrity !== release.font.integrity) throw new Error('bun.lock integrity for @bloxwap/font differs from the reviewed registry release');
+  if (!release.font?.integrity) throw new Error('docs/hig-release.json must pin @bloxwap/font integrity');
+  if (fontLock.integrity !== release.font.integrity) throw new Error('bun.lock integrity for @bloxwap/font differs from the reviewed registry release');
 
   // 2. Installed packages.
   const pkg = name => join(root, 'node_modules', name);
@@ -116,12 +117,24 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
       `${faceRules.join('\n')}\n`)],
   ]);
 
-  if (release.outputs) {
-    for (const [path, expectedSha] of Object.entries(release.outputs)) {
-      const bytes = outputs.get(path);
-      if (!bytes || sha('sha256', bytes) !== expectedSha) {
-        throw new Error(`generated asset ${path} SHA-256 differs from docs/hig-release.json`);
-      }
+  if (!release.outputs || typeof release.outputs !== 'object' || Array.isArray(release.outputs)) {
+    throw new Error('docs/hig-release.json must pin generated asset SHA-256 digests in outputs');
+  }
+  const requiredOutputs = [
+    'assets/hig/tokens.css',
+    'icon.svg',
+    ...FACES.map(([, , file]) => `assets/font/${file.split('/').pop()}`),
+  ];
+  for (const path of requiredOutputs) {
+    const expectedSha = Object.hasOwn(release.outputs, path) ? release.outputs[path] : undefined;
+    if (typeof expectedSha !== 'string' || !expectedSha) {
+      throw new Error(`docs/hig-release.json is missing SHA-256 digest for ${path}`);
+    }
+  }
+  for (const [path, expectedSha] of Object.entries(release.outputs)) {
+    const bytes = outputs.get(path);
+    if (!bytes || sha('sha256', bytes) !== expectedSha) {
+      throw new Error(`generated asset ${path} SHA-256 differs from docs/hig-release.json`);
     }
   }
 

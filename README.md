@@ -79,8 +79,6 @@ Never edit `assets/hig/`, `assets/font/`, `assets/provenance.json`, or `icon.svg
 2. Update `docs/hig-release.json` with the reviewed source commit, registry URL, lockfile integrity, and expected output SHA-256 digests. If the npm release has no GitHub tag, pin the commit whose `@bloxwap/hig/tokens/css` and mark match the tarball.
 3. Run `bun run build`, `bun run check`, and `bun run test:e2e`, and update the `bloxwap.github.io` row in [bloxwap/hig](https://github.com/bloxwap/hig) `planning/adoption.json`.
 
-The earlier registry migration onto `@bloxwap/hig-tokens@0.1.0` is recorded in [`docs/hig-registry-verification.json`](docs/hig-registry-verification.json). Fonts and the approved mark kept the same bytes through that migration; homepage and developer-page screenshots at 1440px and 390px were byte-identical.
-
 Rollback: revert the adopting PR.
 
 ## License
