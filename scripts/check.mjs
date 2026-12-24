@@ -6,8 +6,8 @@
 //     that exist (or to the SDK sites).
 //   - the brand lockup is the supplied artwork, byte for byte.
 import {createHash} from 'node:crypto';
-import {existsSync, readdirSync, readFileSync, statSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {readdirSync, readFileSync, statSync} from 'node:fs';
+import {dirname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,7 +25,12 @@ const FONT_PRELOADS = [
 const LOCKUP_SHA256 = '7073de7703f5d5e02cd9903927d855733419ec5f661493e1d6f59a043c3890c3';
 
 const SKIP_DIRS = new Set(['node_modules', 'scripts', 'tests', 'test-results', 'playwright-report']);
-const LITERAL = /(?<![\w-])-?\d*\.?\d+(?:px|rem|em|ch|pt|ms|s|%)?(?![\w-])/; // a bare number or length
+const LITERAL = /(?<![\w-])-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ch|pt|ms|s|%)?(?![\w-])/; // a bare number or length
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const isWithin = (base, candidate) => {
+  const prefix = base.endsWith(sep) ? base : base + sep;
+  return candidate === base || candidate.startsWith(prefix);
+};
 const role = value => value.replace(/var\(--hig-[\w-]+\)/g, '');
 // CSS Color 4 named and system colours, plus the deprecated system colours except `background` (a property name that
 // transition values list). transparent and currentcolor stay allowed.
@@ -48,7 +53,7 @@ const NAMED_COLOURS = new Set(`aliceblue antiquewhite aqua aquamarine azure beig
   threedlightshadow threedshadow window windowframe windowtext`.split(/\s+/).filter(Boolean));
 
 /** Named colour keywords in a stripped declaration value, excluding function names, strings and url(). */
-const namedColours = stripped => [...stripped.replace(/"[^"]*"|'[^']*'|url\([^)]*\)/gi, '').matchAll(/(?<![\w-])[a-z]+(?![\w-]|\()/gi)]
+const namedColours = stripped => [...stripped.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\([^()]*\)/gi, '').matchAll(/(?<![\w-])[a-z]+(?![\w-]|\()/gi)]
   .map(m => m[0]).filter(word => NAMED_COLOURS.has(word.toLowerCase()));
 
 const RULES = [
@@ -79,26 +84,94 @@ export function findPages(root, prefix = '') {
   return pages.sort();
 }
 
+/** Strips CSS comments outside single- and double-quoted strings in O(N) time. */
+function stripCssComments(source) {
+  let out = '';
+  let i = 0;
+  let chunkStart = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i++;
+      while (i < source.length && source[i] !== quote) {
+        i += source[i] === '\\' ? 2 : 1;
+      }
+      if (i < source.length) i++;
+    } else if (ch === '/' && source[i + 1] === '*') {
+      const close = source.indexOf('*/', i + 2);
+      if (close < 0) break;
+      out += source.slice(chunkStart, i);
+      i = close + 2;
+      chunkStart = i;
+    } else {
+      i++;
+    }
+  }
+  return chunkStart === 0 ? source : out + source.slice(chunkStart);
+}
+
+/** Extracts CSS declaration strings across arbitrarily nested blocks in O(N) time. */
+function extractCssDeclarations(css) {
+  const declarations = [];
+  let depth = 0;
+  let parenDepth = 0;
+  let stmtStart = 0;
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i++;
+      while (i < css.length && css[i] !== quote) {
+        i += css[i] === '\\' ? 2 : 1;
+      }
+    } else if (ch === '(') {
+      parenDepth++;
+    } else if (ch === ')') {
+      if (parenDepth > 0) parenDepth--;
+    } else if (ch === '{') {
+      depth++;
+      parenDepth = 0;
+      stmtStart = i + 1;
+    } else if (ch === '}') {
+      if (depth > 0) {
+        const segment = css.slice(stmtStart, i).trim();
+        if (segment) declarations.push(segment);
+        depth--;
+      }
+      parenDepth = 0;
+      stmtStart = i + 1;
+    } else if (ch === ';' && parenDepth === 0) {
+      if (depth > 0) {
+        const segment = css.slice(stmtStart, i).trim();
+        if (segment) declarations.push(segment);
+      }
+      stmtStart = i + 1;
+    }
+  }
+  return declarations;
+}
+
 /** Validates styles.css against the generated HIG roles. */
 export function checkStyles(cssSource, tokensSource) {
   const errors = [];
-  const roles = new Set([...tokensSource.matchAll(/(--hig-[\w-]+)\s*:/g)].map(m => m[1]));
-  const css = cssSource.replace(/\/\*[\s\S]*?\*\//g, '');
+  const roles = new Set([...tokensSource.matchAll(/(?<![\w-])(--hig-[\w-]+)\s*:/g)].map(m => m[1]));
+  const css = stripCssComments(cssSource);
 
   if (/#[0-9a-f]{3,8}\b/i.test(css)) errors.push('styles.css: hex colour literal');
   if (/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(css)) errors.push('styles.css: colour function literal');
-  for (const [, name] of css.matchAll(/(--[\w-]+)\s*:/g)) errors.push(`styles.css: defines ${name}; roles come from @bloxwap/hig/tokens/css`);
+  for (const [, name] of css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)) errors.push(`styles.css: defines ${name}; roles come from @bloxwap/hig/tokens/css`);
   for (const [, name] of css.matchAll(/var\(\s*(--[\w-]+)/g)) if (!roles.has(name)) errors.push(`styles.css: ${name} is not a role in @bloxwap/hig/tokens/css`);
 
-  for (const [, body] of css.matchAll(/\{([^{}]*)\}/g)) {
-    for (const decl of body.split(';')) {
-      const at = decl.indexOf(':');
-      if (at < 0) continue;
-      const property = decl.slice(0, at).trim(), value = decl.slice(at + 1).trim();
-      const stripped = role(value);
-      for (const word of namedColours(stripped)) errors.push(`styles.css: ${property}: ${value} — named colour "${word}"; use a --hig-* colour role`);
-      for (const [pattern, ok, kind] of RULES) if (pattern.test(property) && !ok(value, stripped)) errors.push(`styles.css: ${property}: ${value} — use a --hig-* ${kind} role`);
-    }
+  for (const decl of extractCssDeclarations(css)) {
+    const at = decl.indexOf(':');
+    if (at < 0) continue;
+    const property = decl.slice(0, at).trim();
+    const propertyName = property.toLowerCase();
+    const value = decl.slice(at + 1).trim();
+    const stripped = role(value);
+    for (const word of namedColours(stripped)) errors.push(`styles.css: ${property}: ${value} — named colour "${word}"; use a --hig-* colour role`);
+    for (const [pattern, ok, kind] of RULES) if (pattern.test(propertyName) && !ok(value, stripped)) errors.push(`styles.css: ${property}: ${value} — use a --hig-* ${kind} role`);
   }
 
   const roleCount = new Set([...css.matchAll(/var\((--hig-[\w-]+)/g)].map(m => m[1])).size;
@@ -106,14 +179,20 @@ export function checkStyles(cssSource, tokensSource) {
 }
 
 /** Validates all public HTML pages for stylesheets, font preloads, marks, OG cards, and links. */
-function checkPages(root, pages) {
+export function checkPages(root, pages) {
   const errors = [];
-  const read = path => readFileSync(join(root, path), 'utf8');
+  const rootDir = resolve(root);
+  const read = path => readFileSync(join(rootDir, path), 'utf8');
   const existsCache = new Map();
   const exists = url => {
     if (existsCache.has(url)) return existsCache.get(url);
-    const target = join(root, url);
-    const ok = existsSync(target) && (statSync(target).isFile() || existsSync(join(target, 'index.html')));
+    if (url.startsWith('//') || url.includes('\0')) {
+      existsCache.set(url, false);
+      return false;
+    }
+    const target = resolve(rootDir, '.' + url);
+    const st = isWithin(rootDir, target) ? statSync(target, {throwIfNoEntry: false}) : undefined;
+    const ok = Boolean(st && (st.isFile() || (st.isDirectory() && statSync(join(target, 'index.html'), {throwIfNoEntry: false})?.isFile())));
     existsCache.set(url, ok);
     return ok;
   };
@@ -125,7 +204,11 @@ function checkPages(root, pages) {
     for (const [face, tag] of FONT_PRELOADS) if (!html.includes(tag)) errors.push(`${page}: preload the ${face} face`);
     if (/<style[\s>]|\sstyle="/i.test(html)) errors.push(`${page}: inline styles bypass the HIG roles`);
     if (!html.includes('<link rel="icon" href="/icon.svg" type="image/svg+xml" />')) errors.push(`${page}: favicon must be the approved mark /icon.svg`);
-    for (const [, src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)) if (src.split('?')[0] !== '/lockup.svg') errors.push(`${page}: unexpected brand image ${src}`);
+    for (const [tag] of html.matchAll(/<img\b[^<>]*>/gi)) {
+      const srcMatch = tag.match(/\bsrc=(?:"([^"]+)"|'([^']+)')/i);
+      const src = srcMatch?.[1] ?? srcMatch?.[2];
+      if (src && src.split('?')[0] !== '/lockup.svg') errors.push(`${page}: unexpected brand image ${src}`);
+    }
     if (page !== '404.html') {
       for (const tag of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt']) if (!html.includes(`<meta property="${tag}" `)) errors.push(`${page}: missing ${tag}`);
       if (!html.includes('<meta property="og:image" content="https://bloxwap.github.io/og/home.png" />')) errors.push(`${page}: og:image must be the site card https://bloxwap.github.io/og/home.png`);
@@ -154,7 +237,15 @@ export function checkAssets(root) {
   const errors = [];
   if (createHash('sha256').update(readFileSync(join(root, 'lockup.svg'))).digest('hex') !== LOCKUP_SHA256) errors.push('lockup.svg differs from the supplied Bloxwap lockup');
   const png = readFileSync(join(root, 'og/home.png'));
-  if (png.length < 24 || png.toString('latin1', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) errors.push('og/home.png must be a 1200x630 PNG');
+  if (
+    png.length < 24 ||
+    !png.subarray(0, 8).equals(PNG_SIGNATURE) ||
+    png.toString('latin1', 12, 16) !== 'IHDR' ||
+    png.readUInt32BE(16) !== 1200 ||
+    png.readUInt32BE(20) !== 630
+  ) {
+    errors.push('og/home.png must be a 1200x630 PNG');
+  }
   return errors;
 }
 

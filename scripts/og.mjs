@@ -1,37 +1,55 @@
 // Renders og/home.png (1200x630) from scripts/og-card.html with the site's HIG roles and fonts.
 //   npm run og [-- --port 5263]
-import {chromium} from '@playwright/test';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {serve} from './serve.mjs';
+import {parsePort, serve} from './serve.mjs';
 
-const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-function parseArgs(argv = process.argv.slice(2)) {
-  const arg = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+async function defaultLaunch() {
+  const {chromium} = await import('@playwright/test');
+  return chromium.launch();
+}
+
+export function parseArgs(argv = process.argv.slice(2)) {
+  const arg = name => {
+    const i = argv.indexOf(name);
+    if (i < 0) return undefined;
+    const value = argv[i + 1];
+    if (typeof value !== 'string' || value.startsWith('--')) throw new RangeError(`${name} requires a value`);
+    return value;
+  };
+  const rootArg = arg('--root');
+  if (rootArg === '') throw new RangeError('--root requires a directory path');
+  const portArg = arg('--port');
   return {
-    root: arg('--root') ? resolve(arg('--root')) : DEFAULT_ROOT,
-    port: Number(arg('--port') ?? 5263),
+    root: rootArg ? resolve(rootArg) : DEFAULT_ROOT,
+    port: portArg === undefined ? 5263 : parsePort(portArg, '--port'),
   };
 }
 
-async function renderOg({root = DEFAULT_ROOT, port = 5263} = {}) {
-  const server = await serve({root, port});
-  const browser = await chromium.launch();
-  const outputPath = join(root, 'og/home.png');
+export async function renderOg({root = DEFAULT_ROOT, port = 5263, serveFn = serve, launch = defaultLaunch, log = console.log} = {}) {
+  const parsedPort = parsePort(port);
+  const server = await serveFn({root, port: parsedPort});
   try {
-    const page = await browser.newPage({viewport: {width: 1200, height: 630}, deviceScaleFactor: 1});
-    const boundPort = server.address().port;
-    await page.goto(`http://127.0.0.1:${boundPort}/scripts/og-card.html`, {waitUntil: 'networkidle'});
-    await page.evaluate(() => document.fonts.ready);
-    const loaded = await page.evaluate(() => document.fonts.check('600 96px "Bloxwap Sans"') && document.fonts.check('600 24px "Bloxwap Mono"'));
-    if (!loaded) throw Error('Bloxwap Sans/Mono did not load');
-    await page.screenshot({path: outputPath, clip: {x: 0, y: 0, width: 1200, height: 630}});
-    console.log('og: wrote og/home.png (1200x630)');
-    return outputPath;
+    const browser = await launch();
+    const outputPath = join(root, 'og/home.png');
+    try {
+      const page = await browser.newPage({viewport: {width: 1200, height: 630}, deviceScaleFactor: 1});
+      const boundPort = server.address().port;
+      await page.goto(`http://127.0.0.1:${boundPort}/scripts/og-card.html`, {waitUntil: 'networkidle'});
+      await page.evaluate(() => document.fonts.ready);
+      const loaded = await page.evaluate(() => document.fonts.check('600 96px "Bloxwap Sans"') && document.fonts.check('600 24px "Bloxwap Mono"'));
+      if (!loaded) throw Error('Bloxwap Sans/Mono did not load');
+      await page.screenshot({path: outputPath, clip: {x: 0, y: 0, width: 1200, height: 630}});
+      log('og: wrote og/home.png (1200x630)');
+      return outputPath;
+    } finally {
+      await browser.close();
+    }
   } finally {
-    await browser.close();
     server.close();
+    server.closeAllConnections?.();
   }
 }
 

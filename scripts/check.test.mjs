@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
+import {performance} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
-import {checkAssets, checkStyles, findPages, main, runCheck} from './check.mjs';
+import {checkAssets, checkPages, checkStyles, findPages, main, runCheck} from './check.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
@@ -170,8 +171,79 @@ test('rejects altered lockup artwork', () => {
   assert.ok(errors.some(e => /lockup\.svg differs/.test(e)));
 });
 
-test('rejects an invalid OG image (short, wrong magic, wrong width, wrong height)', () => {
+test('rejects CSS nesting, uppercase properties, and comments inside CSS strings', () => {
+  const nested = checkStyles('.parent { color: red; padding: 16px; .child { color: var(--hig-text); } }', tokens);
+  assert.ok(nested.errors.some(e => /named colour "red"/.test(e)), nested.errors.join('\n'));
+  assert.ok(nested.errors.some(e => /padding: 16px/.test(e)), nested.errors.join('\n'));
+
+  const trailingNested = checkStyles('.parent { .child { color: var(--hig-text) } padding: 16px }', tokens);
+  assert.ok(trailingNested.errors.some(e => /padding: 16px/.test(e)), trailingNested.errors.join('\n'));
+
+  const validNested = checkStyles('.parent { color: var(--hig-text); &:hover { color: var(--hig-action); } }', tokens);
+  assert.deepEqual(validNested.errors, []);
+
+  const upper = checkStyles('.x { PADDING: 16px; HEIGHT: 28px; COLOR: red; }', tokens);
+  assert.ok(upper.errors.some(e => /PADDING: 16px/.test(e)), upper.errors.join('\n'));
+  assert.ok(upper.errors.some(e => /HEIGHT: 28px/.test(e)), upper.errors.join('\n'));
+  assert.ok(upper.errors.some(e => /named colour "red"/.test(e)), upper.errors.join('\n'));
+
+  const stringComment = checkStyles('.x { content: "/*"; color: red; /*"*/ }', tokens);
+  assert.ok(stringComment.errors.some(e => /named colour "red"/.test(e)), stringComment.errors.join('\n'));
+});
+
+test('checkStyles and checkPages stay linear on adversarial ReDoS inputs', () => {
+  const t0 = performance.now();
+  checkStyles(`.x{color:${'url('.repeat(5000)}}`, tokens);
+  checkStyles(`${'--'.repeat(5000)}`, tokens);
+  checkStyles(`${'/*'.repeat(5000)}`, tokens);
+  checkStyles(`.x{font-size:${'1'.repeat(5000)}a}`, tokens);
+  const styleMs = performance.now() - t0;
+  assert.ok(styleMs < 200, `checkStyles took ${styleMs.toFixed(1)}ms on adversarial inputs`);
+
+  const dir = mkdtempSync(join(scratch, 'check-redos-'));
+  try {
+    mkdirSync(join(dir, 'developers'), {recursive: true});
+    writeFileSync(join(dir, 'index.html'), '');
+    writeFileSync(join(dir, 'developers/index.html'), '');
+    writeFileSync(join(dir, 'p.html'), '<img '.repeat(5000));
+    const t1 = performance.now();
+    checkPages(dir, ['p.html']);
+    const pageMs = performance.now() - t1;
+    assert.ok(pageMs < 200, `checkPages took ${pageMs.toFixed(1)}ms on adversarial <img input`);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('checkPages rejects root-escaping path traversal, protocol-relative links, and null bytes', () => {
+  const dir = mkdtempSync(join(scratch, 'check-trav-'));
+  try {
+    mkdirSync(join(dir, 'developers'), {recursive: true});
+    writeFileSync(join(dir, 'index.html'), '');
+    writeFileSync(join(dir, 'developers/index.html'), '');
+    writeFileSync(
+      join(dir, 'trav.html'),
+      '<a href="/../../../../../../etc/passwd">a</a><a href="//index.html">b</a><a href="/index.html\0">c</a><IMG src=\'/evil.svg\'>',
+    );
+    const errors = checkPages(dir, ['trav.html']);
+    assert.ok(errors.some(e => e.includes('/../../../../../../etc/passwd does not exist')), errors.join('\n'));
+    assert.ok(errors.some(e => e.includes('//index.html does not exist')), errors.join('\n'));
+    assert.ok(errors.some(e => e.includes('unexpected brand image /evil.svg')), errors.join('\n'));
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('rejects an invalid OG image (short, wrong magic, spoofed header, missing IHDR, wrong width, wrong height)', () => {
   const dir = mkdtempSync(join(scratch, 'check-assets-'));
+  const makePngHeader = (width, height) => {
+    const buf = Buffer.alloc(24);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf, 0);
+    buf.write('IHDR', 12, 'latin1');
+    buf.writeUInt32BE(width, 16);
+    buf.writeUInt32BE(height, 20);
+    return buf;
+  };
   try {
     mkdirSync(join(dir, 'og'));
     cpSync(join(root, 'lockup.svg'), join(dir, 'lockup.svg'));
@@ -183,19 +255,26 @@ test('rejects an invalid OG image (short, wrong magic, wrong width, wrong height
     writeFileSync(join(dir, 'og/home.png'), badMagic);
     assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
 
-    const badWidth = Buffer.alloc(24);
-    badWidth.write('PNG', 1, 'latin1');
-    badWidth.writeUInt32BE(800, 16);
-    badWidth.writeUInt32BE(630, 20);
-    writeFileSync(join(dir, 'og/home.png'), badWidth);
+    const spoofMagic = Buffer.alloc(24, 0x41);
+    spoofMagic.write('PNG', 1, 'latin1');
+    spoofMagic.writeUInt32BE(1200, 16);
+    spoofMagic.writeUInt32BE(630, 20);
+    writeFileSync(join(dir, 'og/home.png'), spoofMagic);
     assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
 
-    const badHeight = Buffer.alloc(24);
-    badHeight.write('PNG', 1, 'latin1');
-    badHeight.writeUInt32BE(1200, 16);
-    badHeight.writeUInt32BE(600, 20);
-    writeFileSync(join(dir, 'og/home.png'), badHeight);
+    const missingIhdr = makePngHeader(1200, 630);
+    missingIhdr.write('XXXX', 12, 'latin1');
+    writeFileSync(join(dir, 'og/home.png'), missingIhdr);
     assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    writeFileSync(join(dir, 'og/home.png'), makePngHeader(800, 630));
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    writeFileSync(join(dir, 'og/home.png'), makePngHeader(1200, 600));
+    assert.ok(checkAssets(dir).some(e => /1200x630 PNG/.test(e)));
+
+    writeFileSync(join(dir, 'og/home.png'), makePngHeader(1200, 630));
+    assert.deepEqual(checkAssets(dir), []);
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }

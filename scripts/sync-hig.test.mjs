@@ -99,13 +99,18 @@ function makeSyncFixture(overrides = {}) {
   return dir;
 }
 
-test('parseBunLock handles comments, trailing commas, and strings containing slashes/commas', () => {
+test('parseBunLock handles comments, trailing commas, trailing commas before comments, and strings containing slashes/commas', () => {
   const parsed = parseBunLock(`{
     // line comment
     "url": "https://registry.npmjs.org/@bloxwap/hig,]", /* block comment */
     "arr": [1, 2,],
   }`);
   assert.deepEqual(parsed, {url: 'https://registry.npmjs.org/@bloxwap/hig,]', arr: [1, 2]});
+
+  assert.deepEqual(parseBunLock('{"a": 1, // comment\n}'), {a: 1});
+  assert.deepEqual(parseBunLock('{"a": 1, /* comment */ }'), {a: 1});
+  assert.deepEqual(parseBunLock('[1, // c\n]'), [1]);
+  assert.deepEqual(parseBunLock('{"a": 1, /* c1 */ // c2\n}'), {a: 1});
 });
 
 test('bunPackage resolves scoped, unscoped, explicit URL, missing entry, and missing integrity', () => {
@@ -123,11 +128,36 @@ test('bunPackage resolves scoped, unscoped, explicit URL, missing entry, and mis
     bunPackage({packages: {custom: ['custom@1.0.0', 'https://example.com/c.tgz', {}, 'sha256-xyz']}}, 'custom'),
     {version: '1.0.0', resolved: 'https://example.com/c.tgz', integrity: 'sha256-xyz'},
   );
+  assert.deepEqual(
+    bunPackage({packages: {sha256: ['sha256@1.0.0', '', {}]}}, 'sha256'),
+    {version: '1.0.0', resolved: 'https://registry.npmjs.org/sha256/-/sha256-1.0.0.tgz', integrity: ''},
+  );
 });
 
-test('parseArgs handles defaults and flags', () => {
+test('bunPackage safely returns undefined for null locks, prototype keys, and malformed entries', () => {
+  assert.equal(bunPackage(null, '@bloxwap/hig'), undefined);
+  assert.equal(bunPackage(undefined, '@bloxwap/hig'), undefined);
+  assert.equal(bunPackage({packages: null}, '@bloxwap/hig'), undefined);
+  assert.equal(bunPackage({packages: []}, '0'), undefined);
+  assert.equal(bunPackage({packages: {}}, 'toString'), undefined);
+  assert.equal(bunPackage({packages: {}}, 'constructor'), undefined);
+  assert.equal(bunPackage({packages: {}}, '__proto__'), undefined);
+  assert.equal(bunPackage({packages: {a: []}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: [null]}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: {0: 'a@1.0.0'}}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: ['foo']}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: ['@scope']}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: ['foo@']}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: ['@bloxwap/hig@1.0.0', 123, {}, 'sha512-x']}}, 'a'), undefined);
+  assert.equal(bunPackage({packages: {a: ['@bloxwap/hig@1.0.0', null, {}, 'sha512-x']}}, 'a'), undefined);
+});
+
+test('parseArgs handles defaults, flags, and rejects missing --root value', () => {
   assert.deepEqual(parseArgs([]), {check: false, root: DEFAULT_ROOT});
   assert.deepEqual(parseArgs(['--check', '--root', '/tmp/site']), {check: true, root: '/tmp/site'});
+  for (const argv of [['--root'], ['--check', '--root'], ['--root', '--check'], ['--root', '']]) {
+    assert.throws(() => parseArgs(argv), /--root requires a directory path/);
+  }
 });
 
 test('syncHig writes, detects up-to-date warm build, verifies, and flags stale files', () => {
@@ -200,6 +230,32 @@ test('syncHig validates every error condition', () => {
     } finally {
       rmSync(dir, {recursive: true, force: true});
     }
+  }
+});
+
+test('syncHig rejects null JSON manifests and directory export targets without TypeError/EISDIR', () => {
+  for (const [file, pattern] of [
+    ['docs/hig-release.json', /docs\/hig-release\.json must be a JSON object/],
+    ['package.json', /package\.json must be a JSON object/],
+    ['bun.lock', /bun\.lock must be a JSON object/],
+    ['node_modules/@bloxwap/hig/package.json', /@bloxwap\/hig package\.json must be a JSON object/],
+  ]) {
+    const dir = makeSyncFixture();
+    try {
+      writeFileSync(join(dir, file), 'null');
+      assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), pattern, file);
+    } finally {
+      rmSync(dir, {recursive: true, force: true});
+    }
+  }
+
+  const dirExport = makeSyncFixture({
+    higExports: {'./tokens/css': './tokens', './tokens/mark.svg': './tokens/mark.svg'},
+  });
+  try {
+    assert.throws(() => syncHig({root: dirExport, check: true, log: () => {}}), /must be a regular file/);
+  } finally {
+    rmSync(dirExport, {recursive: true, force: true});
   }
 });
 

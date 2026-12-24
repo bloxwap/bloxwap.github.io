@@ -13,7 +13,7 @@
 // Outputs are byte-for-byte package files, except assets/font/bloxwap-font.css, which keeps the
 // package's own @font-face rules for the two faces the site uses and only rewrites their URLs.
 import {createHash} from 'node:crypto';
-import {existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -26,19 +26,27 @@ const FACES = [
 ];
 
 const sha = (algorithm, bytes, encoding = 'hex') => createHash(algorithm).update(bytes).digest(encoding);
-const isWithin = (base, candidate) => candidate === base || candidate.startsWith(base + sep);
+const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isWithin = (base, candidate) => {
+  const prefix = base.endsWith(sep) ? base : base + sep;
+  return candidate === base || candidate.startsWith(prefix);
+};
 
 function resolveContained(pkgDir, pkgReal, relPath, label) {
   const candidate = resolve(pkgDir, relPath);
   if (!isWithin(pkgDir, candidate)) throw new Error(`${label} escapes package directory`);
   const realPath = realpathSync(candidate);
   if (!isWithin(pkgReal, realPath)) throw new Error(`${label} resolves outside package directory`);
+  if (!statSync(realPath).isFile()) throw new Error(`${label} must be a regular file`);
   return realPath;
 }
 
 /** Safely parses Bun's JSONC lockfile (comments and trailing commas) without eval. */
 export function parseBunLock(text) {
-  const json = String(text).replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|,(?=\s*[}\]])/g, match => (
+  const withoutComments = String(text).replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, match => (
+    match.startsWith('"') ? match : ''
+  ));
+  const json = withoutComments.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/g, match => (
     match.startsWith('"') ? match : ''
   ));
   return JSON.parse(json);
@@ -46,10 +54,15 @@ export function parseBunLock(text) {
 
 /** Extracts version, resolved tarball URL, and integrity hash for one package in bun.lock. */
 export function bunPackage(lock, name) {
-  const entry = lock.packages?.[name];
-  if (!entry) return undefined;
+  if (!isPlainObject(lock) || !isPlainObject(lock.packages) || typeof name !== 'string' || !Object.hasOwn(lock.packages, name)) {
+    return undefined;
+  }
+  const entry = lock.packages[name];
+  if (!Array.isArray(entry) || typeof entry[0] !== 'string') return undefined;
   const id = entry[0];
   const at = id.lastIndexOf('@');
+  if (at <= 0 || at === id.length - 1) return undefined;
+  if (entry[1] !== undefined && typeof entry[1] !== 'string') return undefined;
   const version = id.slice(at + 1);
   let resolved = entry[1] || '';
   if (!resolved) {
@@ -57,7 +70,13 @@ export function bunPackage(lock, name) {
     const tarball = pkgName.includes('/') ? pkgName.split('/')[1] : pkgName;
     resolved = `https://registry.npmjs.org/${pkgName}/-/${tarball}-${version}.tgz`;
   }
-  const integrity = [...entry].reverse().find(value => typeof value === 'string' && value.startsWith('sha')) ?? '';
+  let integrity = '';
+  for (let i = entry.length - 1; i >= 1; i--) {
+    if (typeof entry[i] === 'string' && entry[i].startsWith('sha')) {
+      integrity = entry[i];
+      break;
+    }
+  }
   return {version, resolved, integrity};
 }
 
@@ -67,17 +86,26 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
 
   // 1. Reviewed registry release and matching dependency/lockfile pins.
   const release = JSON.parse(read('docs/hig-release.json'));
+  if (!isPlainObject(release)) throw new Error('docs/hig-release.json must be a JSON object');
+  if (typeof release.version !== 'string' || !release.version) throw new Error('docs/hig-release.json must specify version');
+  if (typeof release.resolved !== 'string' || !release.resolved) throw new Error('docs/hig-release.json must specify resolved URL');
+  if (typeof release.integrity !== 'string' || !release.integrity) throw new Error('docs/hig-release.json must specify integrity');
   const manifestPackage = JSON.parse(read('package.json'));
+  if (!isPlainObject(manifestPackage)) throw new Error('package.json must be a JSON object');
   const bunLock = parseBunLock(read('bun.lock'));
-  const splitPackages = Object.keys({...manifestPackage.dependencies, ...manifestPackage.devDependencies}).filter(name => name.startsWith('@bloxwap/hig-'));
+  if (!isPlainObject(bunLock)) throw new Error('bun.lock must be a JSON object');
+  const deps = isPlainObject(manifestPackage.dependencies) ? Object.keys(manifestPackage.dependencies) : [];
+  const devDeps = isPlainObject(manifestPackage.devDependencies) ? Object.keys(manifestPackage.devDependencies) : [];
+  const splitPackages = [...deps, ...devDeps].filter(name => name.startsWith('@bloxwap/hig-'));
   if (splitPackages.length) throw new Error(`unpublished HIG 0.1 packages are still dependencies: ${splitPackages.join(', ')}`);
   const tokensLock = bunPackage(bunLock, HIG_PACKAGE);
-  if (manifestPackage.devDependencies?.[HIG_PACKAGE] !== release.version) throw new Error(`${HIG_PACKAGE} must use the exact reviewed registry version`);
+  const devDepsObj = isPlainObject(manifestPackage.devDependencies) ? manifestPackage.devDependencies : {};
+  if (devDepsObj[HIG_PACKAGE] !== release.version) throw new Error(`${HIG_PACKAGE} must use the exact reviewed registry version`);
   if (tokensLock?.version !== release.version || tokensLock.resolved !== `https://registry.npmjs.org/@bloxwap/hig/-/hig-${release.version}.tgz` || tokensLock.resolved !== release.resolved) throw new Error('bun.lock must resolve @bloxwap/hig to the reviewed npm release');
   if (tokensLock.integrity !== release.integrity) throw new Error('bun.lock integrity for @bloxwap/hig differs from the reviewed registry release');
   const fontLock = bunPackage(bunLock, '@bloxwap/font');
   if (fontLock?.version !== FONT_VERSION || fontLock.resolved !== `https://registry.npmjs.org/@bloxwap/font/-/font-${FONT_VERSION}.tgz` || !fontLock.integrity) throw new Error(`bun.lock must pin @bloxwap/font ${FONT_VERSION} from the npm registry`);
-  if (!release.font?.integrity) throw new Error('docs/hig-release.json must pin @bloxwap/font integrity');
+  if (!isPlainObject(release.font) || typeof release.font.integrity !== 'string' || !release.font.integrity) throw new Error('docs/hig-release.json must pin @bloxwap/font integrity');
   if (fontLock.integrity !== release.font.integrity) throw new Error('bun.lock integrity for @bloxwap/font differs from the reviewed registry release');
 
   // 2. Installed packages.
@@ -85,17 +113,20 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
   for (const [name, version] of [[HIG_PACKAGE, release.version], ['@bloxwap/font', FONT_VERSION]]) {
     const pkgJson = join(pkg(name), 'package.json');
     if (!existsSync(pkgJson)) throw new Error(`${name} is not installed; run bun install --frozen-lockfile`);
-    const installed = JSON.parse(readFileSync(pkgJson)).version;
+    const installedPkg = JSON.parse(readFileSync(pkgJson));
+    if (!isPlainObject(installedPkg)) throw new Error(`${name} package.json must be a JSON object`);
+    const installed = installedPkg.version;
     if (installed !== version) throw new Error(`${name} ${installed} is installed; expected ${version}. Run bun install --frozen-lockfile`);
   }
 
   // 3. Outputs. Token CSS and the approved mark are the public @bloxwap/hig/tokens entries.
   const hig = resolve(pkg(HIG_PACKAGE)), font = resolve(pkg('@bloxwap/font'));
   const higReal = realpathSync(hig), fontReal = realpathSync(font);
-  const higExports = JSON.parse(readFileSync(join(hig, 'package.json'), 'utf8')).exports ?? {};
+  const higPkg = JSON.parse(readFileSync(join(hig, 'package.json'), 'utf8'));
+  const higExports = isPlainObject(higPkg?.exports) ? higPkg.exports : {};
   const higEntry = spec => {
-    const entry = higExports[spec];
-    const target = typeof entry === 'object' && entry !== null ? entry.default : entry;
+    const entry = Object.hasOwn(higExports, spec) ? higExports[spec] : undefined;
+    const target = isPlainObject(entry) ? entry.default : entry;
     if (typeof target !== 'string' || !target.startsWith('./')) throw new Error(`${HIG_PACKAGE} does not export ${spec}`);
     return resolveContained(hig, higReal, target, `${HIG_PACKAGE} export ${spec}`);
   };
@@ -172,9 +203,17 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
 
 export function parseArgs(argv = process.argv.slice(2)) {
   const i = argv.indexOf('--root');
+  let root = DEFAULT_ROOT;
+  if (i >= 0) {
+    const value = argv[i + 1];
+    if (typeof value !== 'string' || !value || value.startsWith('--')) {
+      throw new Error('--root requires a directory path');
+    }
+    root = resolve(value);
+  }
   return {
     check: argv.includes('--check'),
-    root: i >= 0 ? resolve(argv[i + 1]) : DEFAULT_ROOT,
+    root,
   };
 }
 
