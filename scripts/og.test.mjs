@@ -1,9 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {DEFAULT_ROOT, parseArgs, renderOg} from './og.mjs';
+import {DEFAULT_ROOT, optimizePng, parseArgs, renderOg} from './og.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -109,4 +111,34 @@ test('renderOg writes screenshot and closes browser and server on success and fo
   }), /Bloxwap Sans\/Mono did not load/);
   assert.equal(failedBrowserClosed, true);
   assert.equal(failedServerClosed, true);
+});
+
+test('optimizePng handles missing files, unavailable zopflipng, errors, and atomic replacement', () => {
+  const dir = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'og-opt-'));
+  try {
+    const missing = join(dir, 'missing.png');
+    assert.equal(optimizePng(missing), false);
+
+    const png = join(dir, 'home.png');
+    writeFileSync(png, 'orig');
+
+    // ENOENT gracefully skips
+    assert.equal(optimizePng(png, {exec: () => ({error: Object.assign(new Error('missing'), {code: 'ENOENT'})})}), false);
+    assert.equal(readFileSync(png, 'utf8'), 'orig');
+
+    // Non-zero exit throws and preserves original
+    assert.throws(() => optimizePng(png, {exec: () => ({status: 2, stderr: 'bad png'})}), /zopflipng failed \(2\): bad png/);
+    assert.equal(readFileSync(png, 'utf8'), 'orig');
+
+    // Success replaces file atomically
+    assert.equal(optimizePng(png, {
+      exec: (_cmd, args) => {
+        writeFileSync(args[3], 'optimized');
+        return {status: 0};
+      },
+    }), true);
+    assert.equal(readFileSync(png, 'utf8'), 'optimized');
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
 });

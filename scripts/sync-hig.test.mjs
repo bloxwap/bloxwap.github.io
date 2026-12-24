@@ -4,19 +4,23 @@ import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, syncHig} from './sync-hig.mjs';
+import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, stripSvgMetadata, syncHig} from './sync-hig.mjs';
 
 const scratch = process.env.RUNNER_TEMP || tmpdir();
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const FIXTURE_TOKENS = ':root{--hig-text:white;}\n';
 const FIXTURE_MARK = '<svg/>';
-const FIXTURE_SANS = 'sans-bytes';
-const FIXTURE_MONO = 'mono-bytes';
+const FIXTURE_SANS_OTHER = 'sans-other-bytes';
+const FIXTURE_SANS_LATIN = 'sans-latin-bytes';
+const FIXTURE_MONO_OTHER = 'mono-other-bytes';
+const FIXTURE_MONO_LATIN = 'mono-latin-bytes';
 const DEFAULT_OUTPUTS = {
   'assets/hig/tokens.css': sha256(FIXTURE_TOKENS),
   'icon.svg': sha256(FIXTURE_MARK),
-  'assets/font/BloxwapSans-Variable.woff2': sha256(FIXTURE_SANS),
-  'assets/font/BloxwapMono-Variable.woff2': sha256(FIXTURE_MONO),
+  'assets/font/BloxwapSans-Variable.other.woff2': sha256(FIXTURE_SANS_OTHER),
+  'assets/font/BloxwapSans-Variable.latin.woff2': sha256(FIXTURE_SANS_LATIN),
+  'assets/font/BloxwapMono-Variable.other.woff2': sha256(FIXTURE_MONO_OTHER),
+  'assets/font/BloxwapMono-Variable.latin.woff2': sha256(FIXTURE_MONO_LATIN),
 };
 
 function makeSyncFixture(overrides = {}) {
@@ -84,15 +88,23 @@ function makeSyncFixture(overrides = {}) {
       name: '@bloxwap/font',
       version: overrides.installedFontVersion ?? FONT_VERSION,
     }));
-    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.woff2'), FIXTURE_SANS);
-    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.woff2'), FIXTURE_MONO);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.other.woff2'), FIXTURE_SANS_OTHER);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapSans/BloxwapSans-Variable.latin.woff2'), FIXTURE_SANS_LATIN);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.other.woff2'), FIXTURE_MONO_OTHER);
+    writeFileSync(join(dir, 'node_modules/@bloxwap/font/fonts/BloxwapMono/BloxwapMono-Variable.latin.woff2'), FIXTURE_MONO_LATIN);
     writeFileSync(
-      join(dir, 'node_modules/@bloxwap/font/css/sans-full.css'),
-      overrides.sansCss ?? '@font-face { font-family: "Bloxwap Sans"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2") format("woff2"); font-style: normal; }\n',
+      join(dir, 'node_modules/@bloxwap/font/css/sans-core.css'),
+      overrides.sansCss ?? (
+        '@font-face { font-family: "Bloxwap Sans"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.other.woff2") format("woff2"); font-style: normal; unicode-range: U+2190-21E7; }\n' +
+        '@font-face { font-family: "Bloxwap Sans"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.latin.woff2") format("woff2"); font-style: normal; unicode-range: U+20-7E; }\n'
+      ),
     );
     writeFileSync(
-      join(dir, 'node_modules/@bloxwap/font/css/mono-full.css'),
-      overrides.monoCss ?? '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.woff2") format("woff2"); font-style: normal; }\n',
+      join(dir, 'node_modules/@bloxwap/font/css/mono-core.css'),
+      overrides.monoCss ?? (
+        '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.other.woff2") format("woff2"); font-style: normal; unicode-range: U+2190-21E7; }\n' +
+        '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.latin.woff2") format("woff2"); font-style: normal; unicode-range: U+20-7E; }\n'
+      ),
     );
   }
 
@@ -160,30 +172,45 @@ test('parseArgs handles defaults, flags, and rejects missing --root value', () =
   }
 });
 
-test('syncHig writes, detects up-to-date warm build, verifies, and flags stale files', () => {
+test('stripSvgMetadata removes C2PA metadata blocks and c2pa namespace without altering artwork', () => {
+  const input = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" xmlns:c2pa="http://c2pa.org/manifest"><metadata><c2pa:manifest>AAA</c2pa:manifest></metadata><rect width="100" height="100" style="fill:color(display-p3 0 1 0.24)"/></svg>';
+  assert.equal(
+    stripSvgMetadata(Buffer.from(input)).toString('utf8'),
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:color(display-p3 0 1 0.24)"/></svg>',
+  );
+  assert.equal(stripSvgMetadata('<svg><metadata>unclosed</svg>').toString('utf8'), '<svg><metadata>unclosed</svg>');
+});
+
+test('syncHig writes, detects up-to-date warm build, verifies, prunes stale fonts, and flags stale files', () => {
   const dir = makeSyncFixture();
   try {
     const logs = [];
     const first = syncHig({root: dir, check: false, log: msg => logs.push(msg)});
-    assert.deepEqual(first, {check: false, total: 6, written: 6, unchanged: 0});
-    assert.match(logs[0], /wrote 6 files \(0 unchanged\)/);
+    assert.deepEqual(first, {check: false, total: 8, written: 8, unchanged: 0});
+    assert.match(logs[0], /wrote 8 files \(0 unchanged\)/);
     assert.equal(readFileSync(join(dir, 'icon.svg'), 'utf8'), '<svg/>');
 
     // Warm build skips writing unchanged files
     const warm = syncHig({root: dir, check: false, log: msg => logs.push(msg)});
-    assert.deepEqual(warm, {check: false, total: 6, written: 0, unchanged: 6});
-    assert.match(logs[1], /up to date \(6 files\)/);
+    assert.deepEqual(warm, {check: false, total: 8, written: 0, unchanged: 8});
+    assert.match(logs[1], /up to date \(8 files\)/);
 
     // Check mode passes when files match
     const checked = syncHig({root: dir, check: true, log: msg => logs.push(msg)});
-    assert.deepEqual(checked, {check: true, total: 6, written: 0, unchanged: 0});
-    assert.match(logs[2], /verified 6 files/);
+    assert.deepEqual(checked, {check: true, total: 8, written: 0, unchanged: 0});
+    assert.match(logs[2], /verified 8 files/);
+
+    // Unexpected leftover file in assets/font -> check fails, build removes it
+    writeFileSync(join(dir, 'assets/font/BloxwapSans-Variable.woff2'), 'old-full-font');
+    assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), /BloxwapSans-Variable\.woff2 \(unexpected stale file\)/);
+    syncHig({root: dir, check: false, log: () => {}});
+    assert.deepEqual(syncHig({root: dir, check: true, log: () => {}}), {check: true, total: 8, written: 0, unchanged: 0});
 
     // Mutate one output file -> check fails, rebuild writes only that 1 file
     writeFileSync(join(dir, 'icon.svg'), '<svg id="stale"/>');
     assert.throws(() => syncHig({root: dir, check: true, log: () => {}}), /generated files differ[\s\S]*icon\.svg/);
     const partial = syncHig({root: dir, check: false, log: () => {}});
-    assert.deepEqual(partial, {check: false, total: 6, written: 1, unchanged: 5});
+    assert.deepEqual(partial, {check: false, total: 8, written: 1, unchanged: 7});
 
     // Remove output file -> check fails on missing file
     rmSync(join(dir, 'icon.svg'));
@@ -214,7 +241,7 @@ test('syncHig validates every error condition', () => {
     ['non-relative export target on @bloxwap/hig', {higExports: {'./tokens/css': 'tokens/css'}}, /does not export \.\/tokens\/css/],
     ['path traversal export target on @bloxwap/hig', {higExports: {'./tokens/css': './../outside.css', './tokens/mark.svg': './tokens/mark.svg'}}, /escapes package directory/],
     ['missing @font-face rule', {sansCss: '/* empty */'}, /has no normal Bloxwap Sans rule/],
-    ['wrong font-family in @font-face rule', {sansCss: '@font-face { font-family: "Other"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
+    ['wrong font-family in @font-face rule', {sansCss: '@font-face { font-family: "Other"; src: url("../fonts/BloxwapSans/BloxwapSans-Variable.other.woff2"); font-style: normal; }'}, /has no normal Bloxwap Sans rule/],
     ['missing release outputs object', {releaseOutputs: undefined}, /must pin generated asset SHA-256 digests/],
     ['non-object release outputs', {releaseOutputs: []}, /must pin generated asset SHA-256 digests/],
     ['missing required output digest pin', {releaseOutputs: {'assets/hig/tokens.css': DEFAULT_OUTPUTS['assets/hig/tokens.css']}}, /missing SHA-256 digest for icon\.svg/],
@@ -284,7 +311,7 @@ test('CLI entrypoint passes --check on repo and exits 1 on error', t => {
 
   main(['--check']);
   assert.equal(exitCode, 0, stderr.join('\n'));
-  assert.match(stdout.join('\n'), /verified 6 files/);
+  assert.match(stdout.join('\n'), /verified 8 files/);
 
   const badDir = makeSyncFixture({lockHigIntegrity: 'sha512-wrong=='});
   try {

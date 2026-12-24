@@ -14,15 +14,17 @@ const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SDK_SITES = ['/chart/', '/hyperliquid/', '/smart-rpc/', '/agent-cli/', '/hig/', '/icons/', '/sfx/', '/haptic/', '/font/']; // separate Pages repositories on this origin
 const PROJECT_SITES = [...SDK_SITES, '/screensaver/'];
 const PUBLIC_REPOS = ['chart', 'hyperliquid', 'smart-rpc', 'agent-cli', 'hig', 'icons', 'font', 'sfx', 'haptic', 'screensaver'];
+const ALLOWED_ART_IMAGES = new Set(PUBLIC_REPOS.map(repo => `/assets/art/${repo}.webp`));
 const STYLESHEETS = ['/assets/font/bloxwap-font.css', '/assets/hig/tokens.css', '/styles.css'];
 const FONT_PRELOADS = [
-  ['Bloxwap Sans', '<link rel="preload" href="/assets/font/BloxwapSans-Variable.woff2" as="font" type="font/woff2" crossorigin />'],
-  ['Bloxwap Mono', '<link rel="preload" href="/assets/font/BloxwapMono-Variable.woff2" as="font" type="font/woff2" crossorigin />'],
+  ['Bloxwap Sans', '<link rel="preload" href="/assets/font/BloxwapSans-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />'],
+  ['Bloxwap Mono', '<link rel="preload" href="/assets/font/BloxwapMono-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />'],
 ];
-// Supplied lockup artwork, verbatim from bloxwap/font apps/docs/public/logos/bloxwap-lockup.svg at
-// 40f2d08998e61362ed7f5198f6d51b5f3987e572 (the Font docs source HIG copies its approved mark from).
+// Supplied lockup artwork from bloxwap/font apps/docs/public/logos/bloxwap-lockup.svg at
+// 40f2d08998e61362ed7f5198f6d51b5f3987e572, with embedded Claude C2PA metadata stripped and
+// redundant zero-length path commands optimized via SVGO (preserving viewBox and display-p3).
 // HIG ships only the mark (@bloxwap/hig/tokens/mark.svg, copied to /icon.svg by sync-hig).
-const LOCKUP_SHA256 = '7073de7703f5d5e02cd9903927d855733419ec5f661493e1d6f59a043c3890c3';
+const LOCKUP_SHA256 = '55af89270bd2e0a78646bda3a400fb1208e1d6230ebe691b111f067043fc6f23';
 
 const SKIP_DIRS = new Set(['node_modules', 'scripts', 'tests', 'test-results', 'playwright-report']);
 const LITERAL = /(?<![\w-])-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ch|pt|ms|s|%)?(?![\w-])/; // a bare number or length
@@ -197,17 +199,31 @@ export function checkPages(root, pages) {
     return ok;
   };
 
+  let referenceSheetPage;
+  let referenceSheetHrefs;
+
   for (const page of pages) {
     const html = read(page);
-    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"?#]+)/g)].map(m => m[1]);
-    if (JSON.stringify(sheets) !== JSON.stringify(STYLESHEETS)) errors.push(`${page}: stylesheets must be ${STYLESHEETS.join(', ')} in that order (found ${sheets.join(', ') || 'none'})`);
+    const sheetHrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"#]+)/g)].map(m => m[1]);
+    const sheets = sheetHrefs.map(href => href.split('?')[0]);
+    if (JSON.stringify(sheets) !== JSON.stringify(STYLESHEETS)) {
+      errors.push(`${page}: stylesheets must be ${STYLESHEETS.join(', ')} in that order (found ${sheets.join(', ') || 'none'})`);
+    } else if (!referenceSheetHrefs) {
+      referenceSheetPage = page;
+      referenceSheetHrefs = sheetHrefs;
+    } else if (JSON.stringify(sheetHrefs) !== JSON.stringify(referenceSheetHrefs)) {
+      errors.push(`${page}: stylesheet query strings differ from ${referenceSheetPage} (found ${sheetHrefs.join(', ')}; expected ${referenceSheetHrefs.join(', ')})`);
+    }
     for (const [face, tag] of FONT_PRELOADS) if (!html.includes(tag)) errors.push(`${page}: preload the ${face} face`);
     if (/<style[\s>]|\sstyle="/i.test(html)) errors.push(`${page}: inline styles bypass the HIG roles`);
     if (!html.includes('<link rel="icon" href="/icon.svg" type="image/svg+xml" />')) errors.push(`${page}: favicon must be the approved mark /icon.svg`);
     for (const [tag] of html.matchAll(/<img\b[^<>]*>/gi)) {
       const srcMatch = tag.match(/\bsrc=(?:"([^"]+)"|'([^']+)')/i);
       const src = srcMatch?.[1] ?? srcMatch?.[2];
-      if (src && src.split('?')[0] !== '/lockup.svg') errors.push(`${page}: unexpected brand image ${src}`);
+      const cleanSrc = src?.split('?')[0];
+      if (cleanSrc && cleanSrc !== '/lockup.svg' && !(page === 'index.html' && ALLOWED_ART_IMAGES.has(cleanSrc))) {
+        errors.push(`${page}: unexpected brand image ${src}`);
+      }
     }
     if (page !== '404.html') {
       for (const tag of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt']) if (!html.includes(`<meta property="${tag}" `)) errors.push(`${page}: missing ${tag}`);

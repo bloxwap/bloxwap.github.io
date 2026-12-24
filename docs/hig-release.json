@@ -14,8 +14,10 @@
   },
   "outputs": {
     "assets/hig/tokens.css": "7fa7b6e0251f9adc7699b2aaa44b6524fab094a45ce78208c7cb158d37dd50c5",
-    "icon.svg": "a1f1cea3e2e6d7173b674d72225314cedb76ec1fd62b1fe5649d9e361bb4fea8",
-    "assets/font/BloxwapSans-Variable.woff2": "2b81e4d5d117f506c4dea75f31b65fa1772b6cbdf6c104dcffcdea4e487aad67",
-    "assets/font/BloxwapMono-Variable.woff2": "42a52351ceb031630842757255f1a908bfe542db975ed93da4a13998ab8a8228"
+    "icon.svg": "ace2a9d8520971d4e149928cf533f683a4e63e5bbe98851143dea74075c8ea29",
+    "assets/font/BloxwapSans-Variable.other.woff2": "b8e95641171c4d3e0289a916fa954596bde46d5b71e02a051b89d94e67d3e3ac",
+    "assets/font/BloxwapSans-Variable.latin.woff2": "36bcc0fc45a113a1b42a7be05d7c9bedc12363abfa0943714671569d99c40515",
+    "assets/font/BloxwapMono-Variable.other.woff2": "68186e9e514f9b292cec4ca531f9affca1f872428edf0b9191a8e7db077d28aa",
+    "assets/font/BloxwapMono-Variable.latin.woff2": "233309dbdf69aaeae2138127128818aaef3f41c3ed7d65304150d257979cd4e4"
   }
 }

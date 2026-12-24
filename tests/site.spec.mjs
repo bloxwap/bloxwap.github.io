@@ -50,7 +50,7 @@ for (const [path, status] of PAGES) {
       expect(state.bodyFont).toMatch(/^"Bloxwap Sans"/);
       expect(state.codeFont).toMatch(/^"Bloxwap Mono"/);
       expect(state.faces).toEqual(expect.arrayContaining(['Bloxwap Sans', 'Bloxwap Mono']));
-      expect(state.preloads).toEqual(expect.arrayContaining(['/assets/font/BloxwapSans-Variable.woff2', '/assets/font/BloxwapMono-Variable.woff2']));
+      expect(state.preloads).toEqual(expect.arrayContaining(['/assets/font/BloxwapSans-Variable.latin.woff2', '/assets/font/BloxwapMono-Variable.latin.woff2']));
       expect(state.sans).toBe(true);
       expect(state.mono).toBe(true);
       expect(state.bodyBackground).toBe(await page.evaluate(() => { const i = document.body.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--hig-background)'; const v = getComputedStyle(i).backgroundColor; i.remove(); return v; }));
@@ -188,16 +188,32 @@ test('selected categories remain legible under the pointer', async ({page}) => {
 
 test('the hub and each project load their own glass artwork', async ({page}) => {
   await page.goto('/');
-  const art = await page.locator('main .art').evaluateAll(elements => Promise.all(elements.map(async element => {
+  const heroArt = await page.locator('main .art.mark').evaluate(async element => {
     const style = getComputedStyle(element, '::after');
     const image = new Image();
     image.src = style.backgroundImage.slice(5, -2);
     await image.decode();
     return new URL(image.src).pathname;
-  })));
-  expect(art).toEqual(['/assets/art/open-source.webp', ...PUBLIC_REPOS.map(repo =>
-    '/assets/art/' + repo + '.webp'
-  )]);
+  });
+  expect(heroArt).toBe('/assets/art/open-source.webp');
+
+  const projectImgs = page.locator('main .project .art img');
+  await expect(projectImgs).toHaveCount(PUBLIC_REPOS.length);
+  const loadedPaths = [];
+  for (let i = 0; i < PUBLIC_REPOS.length; i++) {
+    const img = projectImgs.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('decoding', 'async');
+    const info = await img.evaluate(async el => {
+      await el.decode();
+      return {pathname: new URL(el.currentSrc || el.src).pathname, width: el.naturalWidth, height: el.naturalHeight};
+    });
+    expect(info.width).toBe(608);
+    expect(info.height).toBe(608);
+    loadedPaths.push(info.pathname);
+  }
+  expect(loadedPaths).toEqual(PUBLIC_REPOS.map(repo => '/assets/art/' + repo + '.webp'));
 });
 
 test('directory filters and layout operate together from the keyboard', async ({page}) => {
