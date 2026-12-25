@@ -50,7 +50,7 @@ for (const [path, status] of PAGES) {
       expect(state.bodyFont).toMatch(/^"Bloxwap Sans"/);
       expect(state.codeFont).toMatch(/^"Bloxwap Mono"/);
       expect(state.faces).toEqual(expect.arrayContaining(['Bloxwap Sans', 'Bloxwap Mono']));
-      expect(state.preloads).toEqual(expect.arrayContaining(['/assets/font/BloxwapSans-Variable.woff2', '/assets/font/BloxwapMono-Variable.woff2']));
+      expect(state.preloads).toEqual(expect.arrayContaining(['/assets/font/BloxwapSans-Variable.latin.woff2', '/assets/font/BloxwapMono-Variable.latin.woff2']));
       expect(state.sans).toBe(true);
       expect(state.mono).toBe(true);
       expect(state.bodyBackground).toBe(await page.evaluate(() => { const i = document.body.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--hig-background)'; const v = getComputedStyle(i).backgroundColor; i.remove(); return v; }));
@@ -67,13 +67,9 @@ for (const [path, status] of PAGES) {
       await page.keyboard.press('Tab');
       await expect(skip).toBeFocused();
       await skip.hover();
-      const skipStyle = await skip.evaluate(el => {
-        const s = getComputedStyle(el);
-        return {color: s.color, decoration: s.textDecorationLine, zIndex: Number(s.zIndex)};
-      });
-      expect(skipStyle.color).toBe(await role(page, '--hig-onAction'));
-      expect(skipStyle.decoration).toBe('none');
-      expect(skipStyle.zIndex).toBeGreaterThanOrEqual(100);
+      await expect(skip).toHaveCSS('color', await role(page, '--hig-onAction'));
+      await expect(skip).toHaveCSS('text-decoration-line', 'none');
+      expect(Number(await skip.evaluate(el => getComputedStyle(el).zIndex))).toBeGreaterThanOrEqual(100);
       await page.keyboard.press('Enter');
       await expect(main).toBeFocused();
     });
@@ -94,16 +90,36 @@ for (const [path, status] of PAGES) {
       await open(page, path, status);
       const focus = await role(page, '--hig-focus');
       const count = await page.evaluate(() => {
-        window.__links = [...document.querySelectorAll('a[href], input:checked')];
-        return window.__links.length;
+        const links = [...document.querySelectorAll('a[href], input:checked')];
+        const rings = [];
+        const onFocusIn = () => {
+          const el = document.activeElement;
+          const style = getComputedStyle(el.closest('label') ?? el);
+          const box = el.getBoundingClientRect();
+          rings.push({
+            index: links.indexOf(el),
+            tag: el.tagName,
+            href: el.getAttribute('href'),
+            text: el.textContent.trim(),
+            style: style.outlineStyle,
+            width: parseFloat(style.outlineWidth),
+            color: style.outlineColor,
+            w: box.width,
+            h: box.height,
+          });
+        };
+        document.addEventListener('focusin', onFocusIn);
+        window.__collectFocusRings = () => {
+          document.removeEventListener('focusin', onFocusIn);
+          return rings;
+        };
+        return links.length;
       });
       expect(count).toBeGreaterThan(5);
-      for (let i = 0; i < count; i++) {
-        await page.keyboard.press('Tab');
-        const ring = await page.evaluate(() => {
-          const el = document.activeElement, style = getComputedStyle(el.closest('label') ?? el), box = el.getBoundingClientRect();
-          return {index: window.__links.indexOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent.trim(), style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, w: box.width, h: box.height};
-        });
+      for (let i = 0; i < count; i++) await page.keyboard.press('Tab');
+      const rings = await page.evaluate(() => window.__collectFocusRings());
+      expect(rings).toHaveLength(count);
+      for (const [i, ring] of rings.entries()) {
         expect(['A', 'INPUT'], `Tab ${i + 1}`).toContain(ring.tag);
         expect(ring.style, `${ring.href} outline`).toBe('solid');
         expect(ring.width).toBeGreaterThanOrEqual(2);
@@ -167,21 +183,37 @@ test('selected categories remain legible under the pointer', async ({page}) => {
   await page.goto('/');
   const selected = page.locator('.categories label:has(:checked)');
   await selected.hover();
-  expect(await selected.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-background'));
+  await expect(selected).toHaveCSS('color', await role(page, '--hig-background'));
 });
 
 test('the hub and each project load their own glass artwork', async ({page}) => {
   await page.goto('/');
-  const art = await page.locator('main .art').evaluateAll(elements => Promise.all(elements.map(async element => {
+  const heroArt = await page.locator('main .art.mark').evaluate(async element => {
     const style = getComputedStyle(element, '::after');
     const image = new Image();
     image.src = style.backgroundImage.slice(5, -2);
     await image.decode();
     return new URL(image.src).pathname;
-  })));
-  expect(art).toEqual(['/assets/art/open-source.webp', ...PUBLIC_REPOS.map(repo =>
-    '/assets/art/' + repo + '.webp'
-  )]);
+  });
+  expect(heroArt).toBe('/assets/art/open-source.webp');
+
+  const projectImgs = page.locator('main .project .art img');
+  await expect(projectImgs).toHaveCount(PUBLIC_REPOS.length);
+  const loadedPaths = [];
+  for (let i = 0; i < PUBLIC_REPOS.length; i++) {
+    const img = projectImgs.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('decoding', 'async');
+    const info = await img.evaluate(async el => {
+      await el.decode();
+      return {pathname: new URL(el.currentSrc || el.src).pathname, width: el.naturalWidth, height: el.naturalHeight};
+    });
+    expect(info.width).toBe(608);
+    expect(info.height).toBe(608);
+    loadedPaths.push(info.pathname);
+  }
+  expect(loadedPaths).toEqual(PUBLIC_REPOS.map(repo => '/assets/art/' + repo + '.webp'));
 });
 
 test('directory filters and layout operate together from the keyboard', async ({page}) => {
@@ -229,7 +261,7 @@ test('developer portal covers every SDK and avoids duplicate card links', async 
   expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
   const activeNav = page.locator('.nav-links a[aria-current="page"]');
   await activeNav.hover();
-  expect(await activeNav.evaluate(el => getComputedStyle(el).color)).toBe(await role(page, '--hig-action'));
+  await expect(activeNav).toHaveCSS('color', await role(page, '--hig-action'));
 });
 
 test('footer grid keeps balanced rows across desktop and tablet widths', async ({page}) => {

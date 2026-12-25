@@ -1,11 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
+import {chmodSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
+import http from 'node:http';
+import net from 'node:net';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createHandler, DEFAULT_ROOT, parseArgs, serve, TYPES} from './serve.mjs';
+import {createHandler, DEFAULT_ROOT, parseArgs, parsePort, serve, TYPES} from './serve.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scratch = process.env.RUNNER_TEMP || tmpdir();
@@ -24,8 +26,33 @@ async function request(handler, {method = 'GET', url = '/', headers = {host: 'lo
 test('parseArgs uses defaults, PORT/SITE_ROOT env, and CLI flags', () => {
   assert.deepEqual(parseArgs([], {}), {root: DEFAULT_ROOT, port: 3900});
   assert.deepEqual(parseArgs([], {PORT: '4100'}), {root: DEFAULT_ROOT, port: 4100});
+  assert.deepEqual(parseArgs(['--port', '0'], {}), {root: DEFAULT_ROOT, port: 0});
   assert.deepEqual(parseArgs([], {SITE_ROOT: '/tmp/env-site'}), {root: '/tmp/env-site', port: 3900});
   assert.deepEqual(parseArgs(['--root', '/tmp/site', '--port', '4200'], {PORT: '4100', SITE_ROOT: '/tmp/env-site'}), {root: '/tmp/site', port: 4200});
+});
+
+test('parseArgs and parsePort reject invalid, empty, or missing port/root arguments', () => {
+  for (const bad of ['', '   ', 'abc', '-1', '65536', '3900.5', NaN, Infinity, -1, 65536, 3900.5, Symbol('bad')]) {
+    assert.throws(() => parsePort(bad), RangeError, `expected parsePort(${String(bad)}) to throw`);
+  }
+  for (const [argv, env] of [
+    [['--port', ''], {}],
+    [['--port', 'abc'], {}],
+    [['--port', '-1'], {}],
+    [['--port', '65536'], {}],
+    [['--port', '3900.5'], {}],
+    [['--port'], {}],
+    [['--port', '--root', '/tmp/site'], {}],
+    [[], {PORT: ''}],
+    [[], {PORT: 'abc'}],
+    [[], {PORT: '-1'}],
+    [[], {SITE_ROOT: ''}],
+    [['--root'], {}],
+    [['--root', ''], {}],
+    [['--root', '--port', '4200'], {}],
+  ]) {
+    assert.throws(() => parseArgs(argv, env), RangeError, `expected parseArgs(${JSON.stringify(argv)}, ${JSON.stringify(env)}) to throw`);
+  }
 });
 
 test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, HEAD, ETag/304, and cache invalidation', async () => {
@@ -36,6 +63,8 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     writeFileSync(join(dir, 'index.html'), '<h1>Home</h1>');
     writeFileSync(join(dir, '404.html'), '<h1>Missing</h1>');
     writeFileSync(join(dir, 'sub/index.html'), '<h1>Sub</h1>');
+    writeFileSync(join(dir, 'UPPER.HTML'), '<h1>Upper</h1>');
+    writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
     writeFileSync(join(dir, 'data.bin'), Buffer.from([1, 2, 3, 4]));
 
     const handler = createHandler({root: dir, cache: true});
@@ -57,9 +86,11 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     assert.equal(notModified.body, undefined);
 
     // Cache invalidation when file changes on disk
-    writeFileSync(join(dir, 'index.html'), '<h1>Home Updated</h1>');
-    const later = new Date(Date.now() + 5000);
-    utimesSync(join(dir, 'index.html'), later, later);
+    const indexPath = join(dir, 'index.html');
+    const prevMtimeMs = statSync(indexPath).mtimeMs;
+    writeFileSync(indexPath, '<h1>Home Updated</h1>');
+    const later = new Date(prevMtimeMs + 5000);
+    utimesSync(indexPath, later, later);
     const updated = await request(handler, {url: '/'});
     assert.equal(updated.status, 200);
     assert.equal(updated.body.toString('utf8'), '<h1>Home Updated</h1>');
@@ -80,6 +111,23 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     assert.equal(bin.status, 200);
     assert.equal(bin.headers['content-type'], 'application/octet-stream');
     assert.deepEqual(bin.body, Buffer.from([1, 2, 3, 4]));
+
+    // Uppercase extensions and JPEG MIME types are resolved cleanly
+    const upper = await request(handler, {url: '/UPPER.HTML'});
+    assert.equal(upper.status, 200);
+    assert.equal(upper.headers['content-type'], TYPES['.html']);
+
+    const jpg = await request(handler, {url: '/photo.jpg'});
+    assert.equal(jpg.status, 200);
+    assert.equal(jpg.headers['content-type'], TYPES['.jpg']);
+
+    // Non-GET/HEAD methods are rejected with 405
+    for (const method of ['POST', 'PUT', 'DELETE', 'OPTIONS']) {
+      const rejected = await request(handler, {method, url: '/'});
+      assert.equal(rejected.status, 405, `expected 405 for ${method}`);
+      assert.equal(rejected.headers.allow, 'GET, HEAD');
+      assert.equal(rejected.body, undefined);
+    }
 
     // Missing file and empty directory fall back to 404.html
     const missing = await request(handler, {url: '/does-not-exist'});
@@ -214,25 +262,173 @@ test('createHandler uses default options', async () => {
 
 test('serve binds on ephemeral port and closes cleanly', async () => {
   const server = await serve({root, port: 0});
-  assert.ok(server.address().port > 0);
-  await new Promise(done => server.close(done));
+  try {
+    assert.ok(server.address().port > 0);
+  } finally {
+    await new Promise(done => server.close(done));
+  }
 });
 
-test('CLI entrypoint starts server, logs URL, and exits cleanly on SIGTERM', async () => {
+test('serve rejects cleanly on EADDRINUSE and invalid ports instead of crashing', async () => {
+  await assert.rejects(() => serve({root, port: -1}), RangeError);
+  await assert.rejects(() => serve({root, port: 'abc'}), RangeError);
+
+  const first = await serve({root, port: 0});
+  try {
+    const occupiedPort = first.address().port;
+    await assert.rejects(() => serve({root, port: occupiedPort}), {code: 'EADDRINUSE'});
+  } finally {
+    await new Promise(done => first.close(done));
+  }
+});
+
+test('createHandler rejects protocol-relative and encoded-absolute URLs and supports root="/"', async () => {
+  const server = await serve({root, port: 0, cache: false});
+  try {
+    const port = server.address().port;
+    const sendRaw = raw => new Promise((resolveDone, rejectDone) => {
+      const socket = net.connect(port, '127.0.0.1', () => socket.write(raw));
+      let out = '';
+      socket.on('data', chunk => { out += chunk.toString('utf8'); });
+      socket.on('end', () => resolveDone(out));
+      socket.on('error', rejectDone);
+    });
+
+    for (const target of [
+      '//evil.com/robots.txt',
+      '//nonexistent-segment',
+      '/\\evil.com/robots.txt',
+      `/%2f${root.replace(/^\/+/, '')}/robots.txt`,
+    ]) {
+      const resp = await sendRaw(`GET ${target} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n`);
+      assert.match(resp.split('\r\n')[0], /^HTTP\/1\.1 400 /, `expected 400 for ${target}`);
+    }
+
+    const rootHandler = createHandler({root: '/', cache: false});
+    const missing = await request(rootHandler, {url: '/definitely-nonexistent-bloxwap-path-12345'});
+    assert.equal(missing.status, 404);
+  } finally {
+    await new Promise(done => server.close(done));
+  }
+});
+
+test('live HTTP server survives unreadable files (EACCES) and unexpected handler errors without crashing', async () => {
+  const dir = mkdtempSync(join(scratch, 'serve-eacces-'));
+  const unreadable = join(dir, 'unreadable.txt');
+  const bad404 = join(dir, '404.html');
+  let server;
+  try {
+    writeFileSync(join(dir, 'index.html'), '<h1>Alive</h1>');
+    writeFileSync(unreadable, 'secret');
+    writeFileSync(bad404, '<h1>404</h1>');
+    chmodSync(unreadable, 0o000);
+    chmodSync(bad404, 0o000);
+
+    server = await serve({root: dir, port: 0, cache: false});
+    const port = server.address().port;
+    const get = path => new Promise((resolveDone, rejectDone) => {
+      http.get({host: '127.0.0.1', port, path, agent: false, headers: {host: `127.0.0.1:${port}`}}, res => {
+        let body = '';
+        res.on('data', chunk => { body += chunk.toString('utf8'); });
+        res.on('end', () => resolveDone({status: res.statusCode, body}));
+      }).on('error', rejectDone);
+    });
+
+    if (process.getuid?.() !== 0) {
+      const denied = await get('/unreadable.txt');
+      assert.equal(denied.status, 403);
+
+      const denied404 = await get('/missing-file');
+      assert.equal(denied404.status, 403);
+    }
+
+    const ok = await get('/index.html');
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body, '<h1>Alive</h1>');
+
+    // Outer catch responds 500 instead of throwing an unhandled rejection
+    const handler = createHandler({root: dir, cache: false});
+    let status = 0;
+    let ended = false;
+    await handler({
+      method: 'GET',
+      get headers() { throw new Error('boom'); },
+    }, {
+      headersSent: false,
+      writableEnded: false,
+      writeHead(code) { status = code; return this; },
+      end() { ended = true; },
+    });
+    assert.equal(status, 500);
+    assert.equal(ended, true);
+  } finally {
+    if (server) await new Promise(done => server.close(done));
+    try { chmodSync(unreadable, 0o644); } catch {}
+    try { chmodSync(bad404, 0o644); } catch {}
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('CLI entrypoint starts server, logs URL, and exits cleanly on SIGTERM', async t => {
   const child = spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--port', '0'], {cwd: root, stdio: ['ignore', 'pipe', 'pipe']});
+  t.after(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  });
+
   let stdout = '';
   let stderr = '';
-  const started = new Promise((resolveDone, rejectDone) => {
-    child.stdout.on('data', chunk => {
-      stdout += chunk.toString('utf8');
-      if (stdout.includes('http://localhost:')) resolveDone();
-    });
-    child.stderr.on('data', chunk => { stderr += chunk.toString('utf8'); });
-    child.on('error', rejectDone);
+  child.stderr.on('data', chunk => { stderr += chunk.toString('utf8'); });
+
+  const closed = new Promise((resolveDone, rejectDone) => {
+    child.once('error', rejectDone);
+    child.once('close', (code, signal) => resolveDone({code, signal}));
   });
+
+  const started = new Promise((resolveDone, rejectDone) => {
+    const timeout = setTimeout(() => {
+      rejectDone(new Error(`serve.mjs did not log listening URL within 10s (stdout=${JSON.stringify(stdout)}, stderr=${JSON.stringify(stderr)})`));
+    }, 10_000);
+    timeout.unref();
+
+    const cleanup = () => {
+      clearTimeout(timeout);
+      child.stdout.off('data', onStdout);
+    };
+
+    const onStdout = chunk => {
+      stdout += chunk.toString('utf8');
+      if (/^http:\/\/localhost:\d+\r?\n/.test(stdout)) {
+        cleanup();
+        resolveDone();
+      }
+    };
+
+    child.stdout.on('data', onStdout);
+    closed.then(
+      ({code, signal}) => {
+        cleanup();
+        rejectDone(new Error(`serve.mjs exited before logging URL (code=${code}, signal=${signal}, stdout=${JSON.stringify(stdout)}, stderr=${JSON.stringify(stderr)})`));
+      },
+      err => {
+        cleanup();
+        rejectDone(err);
+      },
+    );
+  });
+
   await started;
   child.kill('SIGTERM');
-  const code = await new Promise(resolveDone => child.on('close', resolveDone));
-  assert.equal(code, 0, stderr);
-  assert.match(stdout, /^http:\/\/localhost:\d+\n$/);
+  const shutdownTimeout = setTimeout(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }, 10_000);
+  shutdownTimeout.unref();
+  let exit;
+  try {
+    exit = await closed;
+  } finally {
+    clearTimeout(shutdownTimeout);
+  }
+  assert.equal(exit.code, 0, stderr);
+  assert.equal(exit.signal, null, stderr);
+  assert.match(stdout, /^http:\/\/localhost:\d+\r?\n$/);
 });

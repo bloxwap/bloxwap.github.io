@@ -50,11 +50,14 @@ jobs:
         run: |
           set -euo pipefail
           bun run check & p1=$!
-          bunx playwright install --with-deps chromium & p2=$!
-          rc=0
-          wait "$p1" || rc=1
-          wait "$p2" || rc=1
-          exit "$rc"
+          bunx playwright install --only-shell chromium & p2=$!
+          if ! wait "$p1"; then
+            pkill -P "$p2" 2>/dev/null || true
+            kill "$p2" 2>/dev/null || true
+            wait "$p2" 2>/dev/null || true
+            exit 1
+          fi
+          wait "$p2"
       - run: bun run test:e2e
       - name: Prepare tested publish directory
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
