@@ -21,7 +21,7 @@ import {fileURLToPath} from 'node:url';
 
 export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const HIG_PACKAGE = '@bloxwap/hig';
-export const FONT_VERSION = '0.4.0';
+export const FONT_VERSION = '0.4.2';
 // Keep .other before .latin within each family so .latin takes precedence in CSS reverse-order matching.
 const FACES = [
   ['Bloxwap Sans', 'css/sans-core.css', 'fonts/BloxwapSans/BloxwapSans-Variable.other.woff2'],
@@ -240,7 +240,7 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
     const fontCss = readFileSync(resolveContained(font, fontReal, cssFile, `@bloxwap/font ${cssFile}`), 'utf8');
     const urlRef = `url("../${file}")`;
     const rule = fontCss.match(/@font-face\s*\{[^}]*\}/g)?.find(block => block.includes(urlRef) && /font-style:\s*normal/.test(block));
-    if (!rule || !rule.includes(`font-family: "${family}"`)) throw new Error(`@bloxwap/font ${FONT_VERSION} has no normal ${family} rule for ${file}`);
+    if (!rule || rule.match(/font-family:\s*"([^"]+)"/)?.[1] !== family) throw new Error(`@bloxwap/font ${FONT_VERSION} has no normal ${family} rule for ${file}`);
     return rule.replace(urlRef, `url("./${file.split('/').pop()}")`);
   });
 

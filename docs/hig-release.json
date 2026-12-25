@@ -1,23 +1,23 @@
 {
   "source": "https://github.com/bloxwap/hig",
-  "commit": "8e5095fc3f7fb818505ccb18127f38e306f55bd1",
-  "version": "0.17.0",
-  "release": "https://github.com/bloxwap/hig/releases/tag/v0.17.0",
-  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.17.0.tgz",
-  "integrity": "sha512-9kiHb5UaZ1rDp0I2h3Ab5N6BAOGEQh5E6lGBHR7g96sqTZ7qpOgstZEZ7oocumXN/rfK9IPjNs9GLyk5iRXuNw==",
-  "distribution": "npm registry; GitHub v0.17.0 tag",
+  "commit": "a2dc34f985fe07827aff45dc7a5d45e4e8173fa4",
+  "version": "0.17.2",
+  "release": "https://github.com/bloxwap/hig/releases/tag/v0.17.2",
+  "resolved": "https://registry.npmjs.org/@bloxwap/hig/-/hig-0.17.2.tgz",
+  "integrity": "sha512-DJJRJstHI9IquvWzA1NpNAWZJDpLqkf8Lk0mCqIivFD42+e8vlyuVW2KnUYHD1TKtAETIum94UACQhixdAyaHg==",
+  "distribution": "npm registry; GitHub v0.17.2 tag",
   "font": {
     "package": "@bloxwap/font",
-    "version": "0.4.0",
-    "resolved": "https://registry.npmjs.org/@bloxwap/font/-/font-0.4.0.tgz",
-    "integrity": "sha512-TGA3vHftgoW0r1mzhUGxvUVY2kZnkvo0C+/1QHXPVaQk7UrhC1BttfycH9uwZCTt2tqz2zhVxxC9vsUrSl9pUg=="
+    "version": "0.4.2",
+    "resolved": "https://registry.npmjs.org/@bloxwap/font/-/font-0.4.2.tgz",
+    "integrity": "sha512-Y/j/k9gtAEeoIKBhRLev4PM1gEMeVwmt5LN/Mv1NOwT9cQWPp7BI416bUYBK3WNgJMS/btjuWzrotWO2LnZeeg=="
   },
   "outputs": {
-    "assets/hig/tokens.css": "7fa7b6e0251f9adc7699b2aaa44b6524fab094a45ce78208c7cb158d37dd50c5",
+    "assets/hig/tokens.css": "db907fd1886758a554af4cbf906bf4814df6a13b2a0850432506c9b082409891",
     "icon.svg": "ace2a9d8520971d4e149928cf533f683a4e63e5bbe98851143dea74075c8ea29",
-    "assets/font/BloxwapSans-Variable.other.woff2": "b8e95641171c4d3e0289a916fa954596bde46d5b71e02a051b89d94e67d3e3ac",
-    "assets/font/BloxwapSans-Variable.latin.woff2": "36bcc0fc45a113a1b42a7be05d7c9bedc12363abfa0943714671569d99c40515",
-    "assets/font/BloxwapMono-Variable.other.woff2": "68186e9e514f9b292cec4ca531f9affca1f872428edf0b9191a8e7db077d28aa",
-    "assets/font/BloxwapMono-Variable.latin.woff2": "233309dbdf69aaeae2138127128818aaef3f41c3ed7d65304150d257979cd4e4"
+    "assets/font/BloxwapSans-Variable.other.woff2": "da2bedf7d13c8835427c0955670ea8cf7e1562cf99d2e5530b6d6aaa38dc1f60",
+    "assets/font/BloxwapSans-Variable.latin.woff2": "822175c5c572cfc069d2a1f2db5a3bc902cc280474dc0a62b7a4afd4742858e3",
+    "assets/font/BloxwapMono-Variable.other.woff2": "6c993ea7c9b6dc1b369f97573d309d2e8d3c0ddf73088a67a7c8ec61c3aa14a6",
+    "assets/font/BloxwapMono-Variable.latin.woff2": "8b36a644e1b1cca3e60cd0d300b244dc31f9998ae20064161d382e5fc2660e00"
   }
 }
