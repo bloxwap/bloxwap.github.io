@@ -103,8 +103,8 @@ function makeSyncFixture(overrides = {}) {
     writeFileSync(
       join(dir, 'node_modules/@bloxwap/font/css/mono-core.css'),
       overrides.monoCss ?? (
-        '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.other.woff2") format("woff2"); font-style: normal; unicode-range: U+2190-21E7; }\n' +
-        '@font-face { font-family: "Bloxwap Mono"; src: url("../fonts/BloxwapMono/BloxwapMono-Variable.latin.woff2") format("woff2"); font-style: normal; unicode-range: U+20-7E; }\n'
+        '@font-face{font-family:"Bloxwap Mono";src:url("../fonts/BloxwapMono/BloxwapMono-Variable.other.woff2") format("woff2");font-style:normal;unicode-range:U+2190-21E7}\n' +
+        '@font-face{font-family:"Bloxwap Mono";src:url("../fonts/BloxwapMono/BloxwapMono-Variable.latin.woff2") format("woff2");font-style:normal;unicode-range:U+20-7E}\n'
       ),
     );
   }
