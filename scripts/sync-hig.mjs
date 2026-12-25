@@ -15,7 +15,7 @@
 //   - assets/font/bloxwap-font.css keeps the package's own upright unicode-range @font-face rules
 //     for Bloxwap Sans and Mono (other + latin subsets) and rewrites their URLs.
 import {createHash} from 'node:crypto';
-import {existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -43,12 +43,19 @@ export function stripSvgMetadata(bytes) {
   let out = '';
   let pos = 0;
   while (pos < text.length) {
-    const start = text.indexOf('<metadata>', pos);
+    const start = text.indexOf('<metadata', pos);
     if (start < 0) {
       out += text.slice(pos);
       break;
     }
-    const end = text.indexOf('</metadata>', start + 10);
+    const nextChar = text[start + 9];
+    if (nextChar !== '>' && nextChar !== ' ' && nextChar !== '\t' && nextChar !== '\n' && nextChar !== '\r') {
+      out += text.slice(pos, start + 9);
+      pos = start + 9;
+      continue;
+    }
+    const openEnd = text.indexOf('>', start + 9);
+    const end = openEnd >= 0 ? text.indexOf('</metadata>', openEnd + 1) : -1;
     if (end < 0) {
       out += text.slice(pos);
       break;
@@ -56,7 +63,28 @@ export function stripSvgMetadata(bytes) {
     out += text.slice(pos, start);
     pos = end + 11;
   }
-  const cleaned = out.replace(/\s+xmlns:c2pa="[^"]*"/g, '');
+  const attr = 'xmlns:c2pa="';
+  let cleaned = '';
+  let scan = 0;
+  while (scan < out.length) {
+    const idx = out.indexOf(attr, scan);
+    if (idx < 0) {
+      cleaned += out.slice(scan);
+      break;
+    }
+    const closeQuote = out.indexOf('"', idx + attr.length);
+    let wsStart = idx;
+    while (wsStart > scan && (out[wsStart - 1] === ' ' || out[wsStart - 1] === '\t' || out[wsStart - 1] === '\n' || out[wsStart - 1] === '\r')) {
+      wsStart--;
+    }
+    if (closeQuote < 0 || wsStart === idx) {
+      cleaned += out.slice(scan, idx + attr.length);
+      scan = idx + attr.length;
+      continue;
+    }
+    cleaned += out.slice(scan, wsStart);
+    scan = closeQuote + 1;
+  }
   return Buffer.from(cleaned, 'utf8');
 }
 
@@ -69,14 +97,64 @@ function resolveContained(pkgDir, pkgReal, relPath, label) {
   return realPath;
 }
 
-/** Safely parses Bun's JSONC lockfile (comments and trailing commas) without eval. */
+/** Safely parses Bun's JSONC lockfile (comments and trailing commas) in O(N) time without eval. */
 export function parseBunLock(text) {
-  const withoutComments = String(text).replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, match => (
-    match.startsWith('"') ? match : ''
-  ));
-  const json = withoutComments.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/g, match => (
-    match.startsWith('"') ? match : ''
-  ));
+  const src = String(text);
+  let stripped = '';
+  let i = 0;
+  let chunkStart = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '"') {
+      i++;
+      while (i < src.length && src[i] !== '"') {
+        i += src[i] === '\\' ? 2 : 1;
+      }
+      if (i < src.length) i++;
+    } else if (ch === '/' && src[i + 1] === '/') {
+      stripped += src.slice(chunkStart, i);
+      i += 2;
+      while (i < src.length && src[i] !== '\n' && src[i] !== '\r') i++;
+      chunkStart = i;
+    } else if (ch === '/' && src[i + 1] === '*') {
+      const close = src.indexOf('*/', i + 2);
+      if (close < 0) throw new SyntaxError('Unterminated block comment in bun.lock');
+      stripped += src.slice(chunkStart, i);
+      i = close + 2;
+      chunkStart = i;
+    } else {
+      i++;
+    }
+  }
+  if (chunkStart === 0) stripped = src;
+  else stripped += src.slice(chunkStart);
+
+  let json = '';
+  i = 0;
+  chunkStart = 0;
+  while (i < stripped.length) {
+    const ch = stripped[i];
+    if (ch === '"') {
+      i++;
+      while (i < stripped.length && stripped[i] !== '"') {
+        i += stripped[i] === '\\' ? 2 : 1;
+      }
+      if (i < stripped.length) i++;
+    } else if (ch === ',') {
+      let j = i + 1;
+      while (j < stripped.length && (stripped[j] === ' ' || stripped[j] === '\t' || stripped[j] === '\n' || stripped[j] === '\r')) j++;
+      if (stripped[j] === '}' || stripped[j] === ']') {
+        json += stripped.slice(chunkStart, i);
+        i++;
+        chunkStart = i;
+      } else {
+        i++;
+      }
+    } else {
+      i++;
+    }
+  }
+  json = chunkStart === 0 ? stripped : json + stripped.slice(chunkStart);
   return JSON.parse(json);
 }
 
@@ -99,7 +177,7 @@ export function bunPackage(lock, name) {
     resolved = `https://registry.npmjs.org/${pkgName}/-/${tarball}-${version}.tgz`;
   }
   let integrity = '';
-  for (let i = entry.length - 1; i >= 1; i--) {
+  for (let i = entry.length - 1; i >= 2; i--) {
     if (typeof entry[i] === 'string' && entry[i].startsWith('sha')) {
       integrity = entry[i];
       break;
@@ -210,10 +288,15 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
   let unchanged = 0;
   for (const [path, bytes] of outputs) {
     const target = join(root, path);
-    const same = existsSync(target) && readFileSync(target).equals(bytes);
+    const existing = lstatSync(target, {throwIfNoEntry: false});
+    const isRegularFile = Boolean(existing?.isFile());
+    const same = isRegularFile && readFileSync(target).equals(bytes);
     if (check) {
       if (!same) stale.push(path);
       continue;
+    }
+    if (existing && !isRegularFile) {
+      throw new Error(`generated output ${path} exists and is not a regular file`);
     }
     if (same) {
       unchanged++;
@@ -224,7 +307,7 @@ export function syncHig({root = DEFAULT_ROOT, check = false, log = console.log} 
     written++;
   }
   const fontDir = join(root, 'assets/font');
-  if (existsSync(fontDir)) {
+  if (lstatSync(fontDir, {throwIfNoEntry: false})?.isDirectory()) {
     const expectedFontFiles = new Set(['bloxwap-font.css', ...FACES.map(([, , file]) => file.split('/').pop())]);
     for (const name of readdirSync(fontDir).sort()) {
       if (expectedFontFiles.has(name)) continue;

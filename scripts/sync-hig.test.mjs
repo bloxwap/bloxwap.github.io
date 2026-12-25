@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {performance} from 'node:perf_hooks';
 import {bunPackage, DEFAULT_ROOT, FONT_VERSION, HIG_PACKAGE, main, parseArgs, parseBunLock, stripSvgMetadata, syncHig} from './sync-hig.mjs';
 
 const scratch = process.env.RUNNER_TEMP || tmpdir();
@@ -123,6 +124,12 @@ test('parseBunLock handles comments, trailing commas, trailing commas before com
   assert.deepEqual(parseBunLock('{"a": 1, /* comment */ }'), {a: 1});
   assert.deepEqual(parseBunLock('[1, // c\n]'), [1]);
   assert.deepEqual(parseBunLock('{"a": 1, /* c1 */ // c2\n}'), {a: 1});
+  assert.throws(() => parseBunLock('{"a": 1} /* unclosed'), SyntaxError);
+
+  const t0 = performance.now();
+  assert.throws(() => parseBunLock('\\"'.repeat(20_000)), SyntaxError);
+  assert.throws(() => parseBunLock('/*'.repeat(20_000)), SyntaxError);
+  assert.ok(performance.now() - t0 < 2000, 'parseBunLock should stay linear on adversarial inputs');
 });
 
 test('bunPackage resolves scoped, unscoped, explicit URL, missing entry, and missing integrity', () => {
@@ -143,6 +150,10 @@ test('bunPackage resolves scoped, unscoped, explicit URL, missing entry, and mis
   assert.deepEqual(
     bunPackage({packages: {sha256: ['sha256@1.0.0', '', {}]}}, 'sha256'),
     {version: '1.0.0', resolved: 'https://registry.npmjs.org/sha256/-/sha256-1.0.0.tgz', integrity: ''},
+  );
+  assert.deepEqual(
+    bunPackage({packages: {custom: ['custom@1.0.0', 'sha512-url.example/pkg.tgz', {}]}}, 'custom'),
+    {version: '1.0.0', resolved: 'sha512-url.example/pkg.tgz', integrity: ''},
   );
 });
 
@@ -178,7 +189,13 @@ test('stripSvgMetadata removes C2PA metadata blocks and c2pa namespace without a
     stripSvgMetadata(Buffer.from(input)).toString('utf8'),
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:color(display-p3 0 1 0.24)"/></svg>',
   );
+  const withAttrs = '<svg xmlns:c2pa="http://c2pa.org/manifest"><metadata id="m1">AAA</metadata><rect/></svg>';
+  assert.equal(stripSvgMetadata(withAttrs).toString('utf8'), '<svg><rect/></svg>');
   assert.equal(stripSvgMetadata('<svg><metadata>unclosed</svg>').toString('utf8'), '<svg><metadata>unclosed</svg>');
+
+  const t0 = performance.now();
+  stripSvgMetadata(' '.repeat(50_000) + 'xmlns:c2pa="unclosed');
+  assert.ok(performance.now() - t0 < 2000, 'stripSvgMetadata should stay linear on adversarial whitespace');
 });
 
 test('syncHig writes, detects up-to-date warm build, verifies, prunes stale fonts, and flags stale files', () => {
@@ -283,6 +300,15 @@ test('syncHig rejects null JSON manifests and directory export targets without T
     assert.throws(() => syncHig({root: dirExport, check: true, log: () => {}}), /must be a regular file/);
   } finally {
     rmSync(dirExport, {recursive: true, force: true});
+  }
+
+  const dirTarget = makeSyncFixture();
+  try {
+    mkdirSync(join(dirTarget, 'icon.svg'));
+    assert.throws(() => syncHig({root: dirTarget, check: true, log: () => {}}), /generated files differ[\s\S]*icon\.svg/);
+    assert.throws(() => syncHig({root: dirTarget, check: false, log: () => {}}), /exists and is not a regular file/);
+  } finally {
+    rmSync(dirTarget, {recursive: true, force: true});
   }
 });
 

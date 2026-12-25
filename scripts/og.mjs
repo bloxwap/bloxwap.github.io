@@ -1,7 +1,7 @@
 // Renders og/home.png (1200x630) from scripts/og-card.html with the site's HIG roles and fonts.
 //   bun run og [-- --port 5263] [-- --root <dir>]
 import {spawnSync} from 'node:child_process';
-import {existsSync, renameSync, rmSync} from 'node:fs';
+import {existsSync, renameSync, rmSync, statSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parsePort, serve} from './serve.mjs';
@@ -18,6 +18,10 @@ export function optimizePng(filePath, {exec = spawnSync} = {}) {
     if (res?.error) throw res.error;
     if (res?.status !== 0) {
       throw new Error(`zopflipng failed (${res?.status}): ${String(res?.stderr || '').trim()}`);
+    }
+    const outStat = statSync(tmpPath, {throwIfNoEntry: false});
+    if (!outStat?.isFile() || outStat.size === 0) {
+      throw new Error('zopflipng did not produce a non-empty PNG');
     }
     renameSync(tmpPath, filePath);
     return true;

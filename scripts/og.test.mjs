@@ -130,6 +130,17 @@ test('optimizePng handles missing files, unavailable zopflipng, errors, and atom
     assert.throws(() => optimizePng(png, {exec: () => ({status: 2, stderr: 'bad png'})}), /zopflipng failed \(2\): bad png/);
     assert.equal(readFileSync(png, 'utf8'), 'orig');
 
+    // Status 0 with missing or empty output throws and preserves original
+    assert.throws(() => optimizePng(png, {exec: () => ({status: 0})}), /non-empty PNG/);
+    assert.equal(readFileSync(png, 'utf8'), 'orig');
+    assert.throws(() => optimizePng(png, {
+      exec: (_cmd, args) => {
+        writeFileSync(args[3], '');
+        return {status: 0};
+      },
+    }), /non-empty PNG/);
+    assert.equal(readFileSync(png, 'utf8'), 'orig');
+
     // Success replaces file atomically
     assert.equal(optimizePng(png, {
       exec: (_cmd, args) => {

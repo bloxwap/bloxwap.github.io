@@ -41,6 +41,9 @@ export async function checkNpmVersions({htmlPath = DEFAULT_HTML, fetchImpl = glo
       headers: {Accept: 'application/json'},
       signal: AbortSignal.timeout(30_000),
     });
+    if (!response || typeof response !== 'object') {
+      throw new Error(`${name}: npm returned invalid response`);
+    }
     if (!response.ok) throw new Error(`${name}: npm returned HTTP ${response.status}`);
     const payload = await response.json();
     const version = payload && typeof payload === 'object' ? payload.version : undefined;

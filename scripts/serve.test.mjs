@@ -32,7 +32,7 @@ test('parseArgs uses defaults, PORT/SITE_ROOT env, and CLI flags', () => {
 });
 
 test('parseArgs and parsePort reject invalid, empty, or missing port/root arguments', () => {
-  for (const bad of ['', '   ', 'abc', '-1', '65536', '3900.5', NaN, Infinity, -1, 65536, 3900.5]) {
+  for (const bad of ['', '   ', 'abc', '-1', '65536', '3900.5', NaN, Infinity, -1, 65536, 3900.5, Symbol('bad')]) {
     assert.throws(() => parsePort(bad), RangeError, `expected parsePort(${String(bad)}) to throw`);
   }
   for (const [argv, env] of [
@@ -46,6 +46,7 @@ test('parseArgs and parsePort reject invalid, empty, or missing port/root argume
     [[], {PORT: ''}],
     [[], {PORT: 'abc'}],
     [[], {PORT: '-1'}],
+    [[], {SITE_ROOT: ''}],
     [['--root'], {}],
     [['--root', ''], {}],
     [['--root', '--port', '4200'], {}],
@@ -62,6 +63,8 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     writeFileSync(join(dir, 'index.html'), '<h1>Home</h1>');
     writeFileSync(join(dir, '404.html'), '<h1>Missing</h1>');
     writeFileSync(join(dir, 'sub/index.html'), '<h1>Sub</h1>');
+    writeFileSync(join(dir, 'UPPER.HTML'), '<h1>Upper</h1>');
+    writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
     writeFileSync(join(dir, 'data.bin'), Buffer.from([1, 2, 3, 4]));
 
     const handler = createHandler({root: dir, cache: true});
@@ -108,6 +111,23 @@ test('createHandler serves index, subdirs, exact files, unknown ext, 404, 400, H
     assert.equal(bin.status, 200);
     assert.equal(bin.headers['content-type'], 'application/octet-stream');
     assert.deepEqual(bin.body, Buffer.from([1, 2, 3, 4]));
+
+    // Uppercase extensions and JPEG MIME types are resolved cleanly
+    const upper = await request(handler, {url: '/UPPER.HTML'});
+    assert.equal(upper.status, 200);
+    assert.equal(upper.headers['content-type'], TYPES['.html']);
+
+    const jpg = await request(handler, {url: '/photo.jpg'});
+    assert.equal(jpg.status, 200);
+    assert.equal(jpg.headers['content-type'], TYPES['.jpg']);
+
+    // Non-GET/HEAD methods are rejected with 405
+    for (const method of ['POST', 'PUT', 'DELETE', 'OPTIONS']) {
+      const rejected = await request(handler, {method, url: '/'});
+      assert.equal(rejected.status, 405, `expected 405 for ${method}`);
+      assert.equal(rejected.headers.allow, 'GET, HEAD');
+      assert.equal(rejected.body, undefined);
+    }
 
     // Missing file and empty directory fall back to 404.html
     const missing = await request(handler, {url: '/does-not-exist'});

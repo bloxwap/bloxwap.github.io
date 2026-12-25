@@ -191,6 +191,12 @@ test('rejects CSS nesting, uppercase properties, and comments inside CSS strings
 
   const stringComment = checkStyles('.x { content: "/*"; color: red; /*"*/ }', tokens);
   assert.ok(stringComment.errors.some(e => /named colour "red"/.test(e)), stringComment.errors.join('\n'));
+
+  const unclosedComment = checkStyles('.x { color: var(--hig-text); } /* #fff', tokens);
+  assert.deepEqual(unclosedComment.errors, []);
+
+  const secondUnclosedComment = checkStyles('/* ok */ .x { color: var(--hig-text); } /* #fff', tokens);
+  assert.deepEqual(secondUnclosedComment.errors, []);
 });
 
 test('checkStyles and checkPages stay linear on adversarial ReDoS inputs', () => {
@@ -199,6 +205,7 @@ test('checkStyles and checkPages stay linear on adversarial ReDoS inputs', () =>
   checkStyles(`${'--'.repeat(5000)}`, tokens);
   checkStyles(`${'/*'.repeat(5000)}`, tokens);
   checkStyles(`.x{font-size:${'1'.repeat(5000)}a}`, tokens);
+  checkStyles(`.x{color:${'\\"'.repeat(10000)} "ok"}`, tokens);
   const styleMs = performance.now() - t0;
   assert.ok(styleMs < 2000, `checkStyles took ${styleMs.toFixed(1)}ms on adversarial inputs`);
 
@@ -231,8 +238,27 @@ test('checkPages rejects root-escaping path traversal, protocol-relative links, 
     assert.ok(errors.some(e => e.includes('/../../../../../../etc/passwd does not exist')), errors.join('\n'));
     assert.ok(errors.some(e => e.includes('//index.html does not exist')), errors.join('\n'));
     assert.ok(errors.some(e => e.includes('unexpected brand image /evil.svg')), errors.join('\n'));
+
+    // Long links (ENAMETOOLONG), symlink loops (ELOOP), and file-as-dir links (ENOTDIR) do not crash checkPages
+    symlinkSync(join(dir, 'loop'), join(dir, 'loop'));
+    writeFileSync(join(dir, 'edge.html'), `<a href="/index.html/sub">a</a><a href="/loop/x">b</a><a href="/${'a'.repeat(5000)}">c</a>`);
+    const edgeErrors = checkPages(dir, ['edge.html']);
+    assert.ok(edgeErrors.some(e => e.includes('/index.html/sub does not exist')));
+    assert.ok(edgeErrors.some(e => e.includes('/loop/x does not exist')));
   } finally {
     rmSync(dir, {recursive: true, force: true});
+  }
+
+  const emptyDir = mkdtempSync(join(scratch, 'check-empty-'));
+  try {
+    const pageErrors = checkPages(emptyDir, []);
+    assert.ok(pageErrors.some(e => e.includes('index.html: missing required page')));
+    assert.ok(pageErrors.some(e => e.includes('developers/index.html: missing required page')));
+    const assetErrors = checkAssets(emptyDir);
+    assert.ok(assetErrors.some(e => /lockup\.svg differs/.test(e)));
+    assert.ok(assetErrors.some(e => /1200x630 PNG/.test(e)));
+  } finally {
+    rmSync(emptyDir, {recursive: true, force: true});
   }
 });
 

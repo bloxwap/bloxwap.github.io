@@ -54,8 +54,52 @@ const NAMED_COLOURS = new Set(`aliceblue antiquewhite aqua aquamarine azure beig
   inactivecaptiontext infobackground infotext menu menutext scrollbar threeddarkshadow threedface threedhighlight
   threedlightshadow threedshadow window windowframe windowtext`.split(/\s+/).filter(Boolean));
 
+/** Strips quoted strings and url(...) arguments from a CSS value in O(N) time. */
+function stripStringsAndUrls(value) {
+  let out = '';
+  let i = 0;
+  let chunkStart = 0;
+  while (i < value.length) {
+    const ch = value[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let j = i + 1;
+      while (j < value.length && value[j] !== quote) {
+        j += value[j] === '\\' ? 2 : 1;
+      }
+      if (j < value.length) {
+        out += value.slice(chunkStart, i);
+        i = j + 1;
+        chunkStart = i;
+      } else {
+        break;
+      }
+    } else if (
+      (ch === 'u' || ch === 'U') &&
+      (value[i + 1] === 'r' || value[i + 1] === 'R') &&
+      (value[i + 2] === 'l' || value[i + 2] === 'L') &&
+      value[i + 3] === '('
+    ) {
+      let j = i + 4;
+      while (j < value.length && value[j] !== ')' && value[j] !== '(') j++;
+      if (j < value.length && value[j] === ')') {
+        out += value.slice(chunkStart, i);
+        i = j + 1;
+        chunkStart = i;
+      } else if (j >= value.length) {
+        break;
+      } else {
+        i = i + 4;
+      }
+    } else {
+      i++;
+    }
+  }
+  return chunkStart === 0 ? value : out + value.slice(chunkStart);
+}
+
 /** Named colour keywords in a stripped declaration value, excluding function names, strings and url(). */
-const namedColours = stripped => [...stripped.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\([^()]*\)/gi, '').matchAll(/(?<![\w-])[a-z]+(?![\w-]|\()/gi)]
+const namedColours = stripped => [...stripStringsAndUrls(stripped).matchAll(/(?<![\w-])[a-z]+(?![\w-]|\()/gi)]
   .map(m => m[0]).filter(word => NAMED_COLOURS.has(word.toLowerCase()));
 
 const RULES = [
@@ -102,7 +146,7 @@ function stripCssComments(source) {
       if (i < source.length) i++;
     } else if (ch === '/' && source[i + 1] === '*') {
       const close = source.indexOf('*/', i + 2);
-      if (close < 0) break;
+      if (close < 0) return out + source.slice(chunkStart, i);
       out += source.slice(chunkStart, i);
       i = close + 2;
       chunkStart = i;
@@ -180,11 +224,29 @@ export function checkStyles(cssSource, tokensSource) {
   return {errors, roleCount};
 }
 
+/** Safely stats a path, returning undefined on missing entries, symlink loops, or invalid paths. */
+function safeStat(path) {
+  try {
+    return statSync(path, {throwIfNoEntry: false});
+  } catch {
+    return undefined;
+  }
+}
+
+/** Safely reads a regular file as UTF-8, returning undefined if missing or unreadable. */
+function safeReadUtf8(path) {
+  try {
+    return safeStat(path)?.isFile() ? readFileSync(path, 'utf8') : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Validates all public HTML pages for stylesheets, font preloads, marks, OG cards, and links. */
 export function checkPages(root, pages) {
   const errors = [];
   const rootDir = resolve(root);
-  const read = path => readFileSync(join(rootDir, path), 'utf8');
+  const read = path => safeReadUtf8(join(rootDir, path));
   const existsCache = new Map();
   const exists = url => {
     if (existsCache.has(url)) return existsCache.get(url);
@@ -193,8 +255,8 @@ export function checkPages(root, pages) {
       return false;
     }
     const target = resolve(rootDir, '.' + url);
-    const st = isWithin(rootDir, target) ? statSync(target, {throwIfNoEntry: false}) : undefined;
-    const ok = Boolean(st && (st.isFile() || (st.isDirectory() && statSync(join(target, 'index.html'), {throwIfNoEntry: false})?.isFile())));
+    const st = isWithin(rootDir, target) ? safeStat(target) : undefined;
+    const ok = Boolean(st && (st.isFile() || (st.isDirectory() && safeStat(join(target, 'index.html'))?.isFile())));
     existsCache.set(url, ok);
     return ok;
   };
@@ -204,6 +266,10 @@ export function checkPages(root, pages) {
 
   for (const page of pages) {
     const html = read(page);
+    if (html === undefined) {
+      errors.push(`${page}: could not read page`);
+      continue;
+    }
     const sheetHrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"#]+)/g)].map(m => m[1]);
     const sheets = sheetHrefs.map(href => href.split('?')[0]);
     if (JSON.stringify(sheets) !== JSON.stringify(STYLESHEETS)) {
@@ -237,6 +303,10 @@ export function checkPages(root, pages) {
   }
   for (const [page, required] of [['index.html', PROJECT_SITES], ['developers/index.html', SDK_SITES]]) {
     const html = read(page);
+    if (html === undefined) {
+      errors.push(`${page}: missing required page`);
+      continue;
+    }
     // Deep links to examples are additional to each project's main landing page.
     for (const site of required) {
       const link = page === 'index.html' ? `href="${site}"` : `href="${site}`;
@@ -244,16 +314,34 @@ export function checkPages(root, pages) {
     }
   }
   const home = read('index.html');
-  for (const repo of PUBLIC_REPOS) if (!home.includes(`href="https://github.com/bloxwap/${repo}"`)) errors.push(`index.html: no GitHub link to bloxwap/${repo}`);
+  if (home !== undefined) {
+    for (const repo of PUBLIC_REPOS) if (!home.includes(`href="https://github.com/bloxwap/${repo}"`)) errors.push(`index.html: no GitHub link to bloxwap/${repo}`);
+  }
   return errors;
 }
 
 /** Verifies the supplied lockup SHA-256 and OG card PNG dimensions. */
 export function checkAssets(root) {
   const errors = [];
-  if (createHash('sha256').update(readFileSync(join(root, 'lockup.svg'))).digest('hex') !== LOCKUP_SHA256) errors.push('lockup.svg differs from the supplied Bloxwap lockup');
-  const png = readFileSync(join(root, 'og/home.png'));
+  let lockup;
+  try {
+    const lockupPath = join(root, 'lockup.svg');
+    lockup = safeStat(lockupPath)?.isFile() ? readFileSync(lockupPath) : undefined;
+  } catch {
+    lockup = undefined;
+  }
+  if (!lockup || createHash('sha256').update(lockup).digest('hex') !== LOCKUP_SHA256) {
+    errors.push('lockup.svg differs from the supplied Bloxwap lockup');
+  }
+  let png;
+  try {
+    const pngPath = join(root, 'og/home.png');
+    png = safeStat(pngPath)?.isFile() ? readFileSync(pngPath) : undefined;
+  } catch {
+    png = undefined;
+  }
   if (
+    !png ||
     png.length < 24 ||
     !png.subarray(0, 8).equals(PNG_SIGNATURE) ||
     png.toString('latin1', 12, 16) !== 'IHDR' ||

@@ -82,6 +82,7 @@ test('checkNpmVersions rejects null/invalid npm payloads, HTTP errors, and versi
   const validHtml = makeHtml(PACKAGES.map(name => ({name, softwareVersion: '1.0.0'})));
 
   for (const [label, fetchImpl, pattern] of [
+    ['null fetch response', async () => null, /npm returned invalid response/],
     ['HTTP 500', async () => ({ok: false, status: 500}), /npm returned HTTP 500/],
     ['null npm payload', async () => ({ok: true, json: async () => null}), /npm returned invalid version/],
     ['missing version field', async () => ({ok: true, json: async () => ({})}), /npm returned invalid version/],

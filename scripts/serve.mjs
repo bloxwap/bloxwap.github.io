@@ -7,7 +7,7 @@ import {dirname, extname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'};
+export const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'};
 const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 const MAX_CACHE_ENTRIES = 256;
 
@@ -24,7 +24,7 @@ export function parsePort(value, label = 'port') {
     value = Number(value);
   }
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 65535) {
-    throw new RangeError(`Invalid ${label}: ${value}`);
+    throw new RangeError(`Invalid ${label}: ${String(value)}`);
   }
   return value;
 }
@@ -61,6 +61,10 @@ export function createHandler({root = DEFAULT_ROOT, cache = true} = {}) {
       const host = req.headers?.host;
       if (typeof host !== 'string' || !LOOPBACK_HOST.test(host)) {
         res.writeHead(403).end();
+        return;
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.writeHead(405, {allow: 'GET, HEAD'}).end();
         return;
       }
       if (typeof req.url !== 'string' || !req.url.startsWith('/') || req.url.startsWith('//') || req.url.startsWith('/\\')) {
@@ -102,7 +106,7 @@ export function createHandler({root = DEFAULT_ROOT, cache = true} = {}) {
         return;
       }
       const etag = `W/"${entry.size}-${Math.trunc(entry.mtimeMs)}"`;
-      const contentType = (found ? TYPES[extname(found.path)] : TYPES['.html']) ?? 'application/octet-stream';
+      const contentType = (found ? TYPES[extname(found.path).toLowerCase()] : TYPES['.html']) ?? 'application/octet-stream';
       if (status === 200 && req.headers?.['if-none-match'] === etag) {
         res.writeHead(304, {etag, 'cache-control': 'no-cache'}).end();
         return;
@@ -177,6 +181,7 @@ export function parseArgs(argv = process.argv.slice(2), env = process.env) {
   };
   const rootArg = arg('--root');
   if (rootArg === '') throw new RangeError('--root requires a directory path');
+  if (rootArg === undefined && env.SITE_ROOT === '') throw new RangeError('SITE_ROOT requires a directory path');
   const portArg = arg('--port');
   const port = portArg !== undefined
     ? parsePort(portArg, '--port')
@@ -191,7 +196,10 @@ export function parseArgs(argv = process.argv.slice(2), env = process.env) {
 
 async function main(argv = process.argv.slice(2), env = process.env) {
   const server = await serve(parseArgs(argv, env));
-  const close = () => server.close();
+  const close = () => {
+    server.close();
+    server.closeIdleConnections?.();
+  };
   process.once('SIGTERM', close);
   process.once('SIGINT', close);
   console.log(`http://localhost:${server.address().port}`);
